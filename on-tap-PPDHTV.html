@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🧠 Ôn tập PPDHTV — Mind map</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+:root{
+  --bg:#fdf7f4;
+  --ink:#3b3752;
+  --muted:#8b86a6;
+  --card:#ffffff;
+  --line:#ece5f5;
+  --accent:#7c5cff;
+  --shadow:0 8px 24px rgba(96,72,160,.12);
+}
+body.dark{
+  --bg:#1a1926;
+  --ink:#efebff;
+  --muted:#a49fc4;
+  --card:#262435;
+  --line:#383450;
+  --accent:#a48bff;
+  --shadow:0 8px 24px rgba(0,0,0,.45);
+}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);
+  overflow:hidden;
+  background:
+    radial-gradient(900px 500px at 8% -8%, rgba(255,182,193,.35), transparent 60%),
+    radial-gradient(800px 520px at 100% 0%, rgba(177,222,255,.4), transparent 60%),
+    radial-gradient(900px 600px at 50% 120%, rgba(200,255,214,.35), transparent 60%),
+    var(--bg);
+}
+body.dark{
+  background:
+    radial-gradient(900px 500px at 8% -8%, rgba(255,110,150,.13), transparent 60%),
+    radial-gradient(800px 520px at 100% 0%, rgba(90,170,255,.13), transparent 60%),
+    radial-gradient(900px 600px at 50% 120%, rgba(120,255,190,.10), transparent 60%),
+    var(--bg);
+}
+
+/* ---------- topbar ---------- */
+.topbar{
+  position:fixed;top:0;left:0;right:0;height:62px;z-index:40;
+  display:flex;align-items:center;gap:14px;padding:0 16px;
+  background:color-mix(in srgb, var(--card) 82%, transparent);
+  backdrop-filter:blur(12px);
+  border-bottom:2px dashed var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;white-space:nowrap}
+.brand .logo{
+  width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:18px;
+  background:linear-gradient(135deg,#ffd3e0,#d6e6ff);box-shadow:0 3px 0 rgba(0,0,0,.06);
+}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+.search\boxed{position:relative;flex:1;max-width:440px}
+.searchbox input{
+  width:100%;height:40px;border-radius:14px;border:2px solid var(--line);
+  background:var(--card);color:var(--ink);padding:0 40px 0 38px;font-size:14px;outline:none;
+  transition:.18s;
+}
+.searchbox input:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%, transparent)}
+.searchbox .ic{position:absolute;left:12px;top:9px;opacity:.55}
+.searchbox .kbd{position:absolute;right:10px;top:10px;font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 5px}
+.results{
+  position:absolute;top:46px;left:0;right:0;max-height:340px;overflow:auto;display:none;
+  background:var(--card);border:2px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px;z-index:60;
+}
+.results.on{display:block}
+.results .r{padding:9px 11px;border-radius:11px;cursor:pointer;font-size:13.5px;line-height:1.35}
+.results .r:hover,.results .r.sel{background:color-mix(in srgb,var(--accent) 14%, transparent)}
+.results .r b,.results .r mark{background:color-mix(in srgb,var(--accent) 22%, transparent);color:var(--accent);border-radius:4px;padding:0 2px}
+.results .r span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.results .empty{padding:14px;text-align:center;color:var(--muted);font-size:13px}
+.tools{display:flex;gap:8px;align-items:center;margin-left:auto}
+.btn{
+  height:36px;padding:0 13px;border-radius:12px;border:2px solid var(--line);background:var(--card);
+  color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn:hover{transform:translateY(-2px);border-color:var(--accent)}
+.btn.solid{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ---------- stage ---------- */
+.stage{position:fixed;top:62px;left:0;right:0;bottom:0;overflow:hidden;cursor:grab}
+.stage.grabbing{cursor:grabbing}
+.canvas{position:absolute;top:0;left:0;transform-origin:0 0}
+#links{position:absolute;top:0;left:0;overflow:visible;pointer-events:none}
+#nodes{position:absolute;top:0;left:0}
+
+.node{
+  position:absolute;left:0;top:0;
+  background:var(--card);
+  border:2.5px solid var(--c,#ccc);
+  border-radius:16px;
+  padding:9px 13px;
+  box-shadow:0 3px 0 color-mix(in srgb,var(--c,#ccc) 30%, transparent), var(--shadow);
+  cursor:pointer;
+  transition:transform .14s ease, box-shadow .14s ease, opacity .2s;
+  user-select:none;
+}
+.node:hover{transform:scale(1.035);z-index:5}
+.node.sel{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 35%, transparent), var(--shadow);z-index:6}
+.node .t{font-size:14px;font-weight:700;line-height:1.32}
+.node .t .no{color:var(--c);font-weight:800}
+.node .k{font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:4px}
+.node .cnt{font-size:10px;color:var(--muted);margin-top:5px;letter-spacing:.4px}
+
+.node.lv0{background:linear-gradient(135deg,#7c5cff,#ff7ab8);border:none;color:#fff;padding:16px 20px;border-radius:24px}
+.node.lv0 .t{font-size:19px;line-height:1.3}
+.node.lv0 .k{color:rgba(255,255,255,.9)}
+.node.lv1{background:var(--c);border:none;color:#fff;padding:12px 46px 12px 16px;border-radius:18px;box-shadow:0 4px 0 rgba(0,0,0,.14),var(--shadow)}
+.node.lv1 .t{font-size:15.5px}
+.node.lv1 .cnt,.node.lv1 .k{color:rgba(255,255,255,.92)}
+.node.lv1 .t .no{color:rgba(255,255,255,.85)}
+.node.lv1 .emo{position:absolute;left:-12px;top:50%;transform:translateY(-50%);font-size:20px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+
+.tgl{
+  position:absolute;right:-11px;top:50%;transform:translateY(-50%);
+  width:22px;height:22px;border-radius:50%;background:var(--card);
+  border:2.5px solid var(--c);color:var(--c);font-size:11px;line-height:1;
+  display:grid;place-items:center;cursor:pointer;transition:.15s;z-index:7;
+}
+.tgl:hover{transform:translateY(-50%) scale(1.22);background:var(--c);color:#fff}
+.node.lv0 .tgl,.node.lv1 .tgl{background:#fff;border-color:rgba(0,0,0,.15);color:#555}
+
+.hint{
+  position:fixed;left:16px;bottom:14px;z-index:35;font-size:12px;color:var(--muted);
+  background:color-mix(in srgb,var(--card) 86%, transparent);border:2px dashed var(--line);
+  padding:7px 13px;border-radius:999px;backdrop-filter:blur(8px);
+}
+.zoomctl{position:fixed;right:16px;bottom:14px;z-index:35;display:flex;gap:6px;
+  background:color-mix(in srgb,var(--card) 90%, transparent);padding:6px;border-radius:16px;
+  border:2px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(8px);transition:right .25s}
+body.panelOpen .zoomctl{right:432px}
+
+/* ---------- panel ---------- */
+.panel{
+  position:fixed;top:74px;right:12px;bottom:12px;width:404px;z-index:50;
+  background:var(--card);border:2.5px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
+  transform:translateX(115%);transition:transform .3s cubic-bezier(.4,1.3,.5,1);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+body.panelOpen .panel{transform:none}
+.phead{padding:16px 18px 12px;border-bottom:2px dashed var(--line);position:relative}
+.phead .close{position:absolute;right:12px;top:12px;width:30px;height:30px;border-radius:50%;
+  border:2px solid var(--line);background:var(--card);cursor:pointer;font-size:15px;color:var(--muted)}
+.phead .close:hover{border-color:#ff7a7a;color:#ff7a7a}
+.crumb{font-size:11.5px;color:var(--muted);margin-bottom:8px;line-height:1.5}
+.crumb b{color:var(--accent);cursor:pointer}
+.crumb b:hover{text-decoration:underline}
+.ptitle{display:flex;gap:10px;align-items:flex-start}
+.pbadge{min-width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:17px;
+  background:color-mix(in srgb,var(--pc,#7c5cff) 22%, transparent);border:2px solid var(--pc,#7c5cff)}
+.ptitle h2{margin:0;font-size:17px;line-height:1.32}
+.pbody{padding:16px 18px 26px;overflow:auto;flex:1}
+.blk{margin-bottom:16px}
+.blk h4{margin:0 0 8px;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--pc,var(--accent));
+  display:flex;align-items:center;gap:6px}
+.blk .card{background:color-mix(in srgb,var(--pc,#7c5cff) 7%, var(--card));
+  border:2px solid color-mix(in srgb,var(--pc,#7c5cff) 25%, transparent);
+  border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.68}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;
+  background:color-mix(in srgb,var(--pc) 18%, transparent);
+  border:1.5px solid color-mix(in srgb,var(--pc) 45%, transparent);color:var(--ink)}
+.pbody ul{margin:0;padding-left:19px}
+.pbody li{margin:5px 0;line-height:1.62;font-size:14px}
+.pbody p{margin:0 0 9px;line-height:1.68;font-size:14px}
+.pbody .ex{background:color-mix(in srgb,#ff9f43 16%, var(--card));border:2px dashed #ff9f43;
+  border-radius:16px;padding:12px 14px;font-size:13.5px;line-height:1.62}
+.pbody .ex b{color:#e07b00}
+.pbody .note{background:color-mix(in srgb,#4bc0ff 14%, var(--card));border:2px dashed #4bc0ff;
+  border-radius:16px;padding:11px 13px;font-size:13px;line-height:1.6}
+.kids{display:flex;flex-wrap:wrap;gap:7px}
+.kid{font-size:12.5px;padding:6px 11px;border-radius:11px;cursor:pointer;
+  border:2px solid var(--line);background:var(--card);transition:.14s}
+.kid:hover{border-color:var(--pc);transform:translateY(-2px)}
+.empty-p{color:var(--muted);font-size:13.5px;text-align:center;padding:30px 10px}
+
+@media (max-width:1100px){
+  .panel{width:340px}
+  body.panelOpen .zoomctl{right:368px}
+  .brand small{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">🧠</div>
+    <div>Ôn tập PPDHTV<small>Phương pháp dạy học Tiếng Việt ở tiểu học</small></div>
+  </div>
+  <div class="searchbox">
+    <span class="ic">🔍</span>
+    <input id="q" type="text" placeholder="Tìm nhanh: nguyên tắc, quy trình, biện pháp…" autocomplete="off">
+    <span class="kbd">Ctrl K</span>
+    <div class="results" id="results"></div>
+  </div>
+  <div class="tools">
+    <button class="btn" id="btnExpand">📂 Mở hết</button>
+    <button class="btn" id="btnCollapse">📁 Gộp lại</button>
+    <button class="btn" id="btnFit">⤢ Vừa màn</button>
+    <button class="btn" id="btnTheme">🌙</button>
+  </div>
+</header>
+
+<div class="stage" id="stage">
+  <div class="canvas" id="canvas">
+    <svg id="links"></svg>
+    <div id="nodes"></div>
+  </div>
+</div>
+
+<div class="hint">💡 Click nút <b>▸</b> để mở nhánh · Kéo nền để di chuyển · Cuộn chuột để zoom · <b>Ctrl+K</b> tìm kiếm</div>
+
+<div class="zoomctl">
+  <button class="btn" id="zOut">−</button>
+  <button class="btn" id="zReset">100%</button>
+  <button class="btn" id="zIn">+</button>
+</div>
+
+<aside class="panel" id="panel">
+  <div class="phead">
+    <button class="close" id="pClose">✕</button>
+    <div class="crumb" id="pCrumb"></div>
+    <div class="ptitle"><div class="pbadge" id="pBadge">📘</div><h2 id="pTitle">—</h2></div>
+  </div>
+  <div class="pbody" id="pBody"></div>
+</aside>
+
+<script>
+/* =========================================================
+   DỮ LIỆU
+   ========================================================= */
+const CH = [];
+CH.push({
+ no:"CHƯƠNG 1", emoji:"✏️", title:"DẠY HỌC TẬP VIẾT", color:"#ff6b81",
+ k:"Lớp 1–3|Đọc thông viết thạo|Thực hành thuần túy|Đa giác quan",
+ s:"Tập viết trang bị cho HS bộ chữ cái La-tinh và kĩ thuật viết chữ. Có tính <b>thực hành</b>: không có tiết lí thuyết, chỉ có tiết rèn luyện kĩ năng. Đọc thông ⇔ viết thạo là hai mặt của một quá trình.",
+ d:"<p><b>Vì sao quan trọng?</b></p><ul><li>Lớp 1: viết chữ cái La-tinh, tạo điều kiện ghi chép bài học tốt → ảnh hưởng chất lượng <i>mọi</i> môn học.</li><li>Rèn một trong những kĩ năng hàng đầu của việc học tiếng Việt: <b>kĩ năng viết chữ</b>.</li><li>Rèn phẩm chất: tính cẩn thận, kĩ luật, khiếu thẩm mĩ.</li></ul><p>Tập viết phối hợp chặt với học vần ở lớp 1: học vần tạo <i>ảnh tượng về chữ viết</i>, tập viết củng cố nó.</p>",
+ q:"❓ Trình bày vị trí, nhiệm vụ và tầm quan trọng của việc dạy học tập viết ở tiểu học.",
+ c:[
+  {t:"1.1. Mục tiêu, nhiệm vụ, tầm quan trọng của dạy học tập viết", k:"Nhiệm vụ chung|Nhiệm vụ cụ thể",
+   s:"Xác định nhiệm vụ chung và các nhiệm vụ cụ thể (về tri thức, về kĩ năng) của dạy học tập viết ở tiểu học.",
+   c:[
+  {t:"1.1.1. Nhiệm vụ chung", k:"Truyền thụ kiến thức|Kĩ thuật viết chữ", 
+   s:"HS nắm kiến thức cơ bản về cấu tạo bộ chữ La-tinh ghi âm tiếng Việt + yêu cầu kĩ thuật viết nét chữ, chữ cái, viết từ và câu.",
+   d:"<ul><li>Nắm cấu tạo bộ chữ cái La-tinh ghi âm tiếng Việt, cách thể hiện trên bảng/vở.</li><li>Hướng dẫn yêu cầu kĩ thuật: viết nét chữ, chữ cái, viết từ, viết câu.</li><li>Lớp 1: dạy viết phối hợp nhịp nhàng với dạy học vần, dưới 2 hình thức: viết chữ cái trong tiết âm–chữ–gì âm/vần và viết theo yêu cầu kĩ thuật trong tiết Tập viết.</li></ul>"},
+  {t:"1.1.2. Các nhiệm vụ cụ thể", k:"Về tri thức|Về kĩ năng",
+   s:"Giai đoạn đầu của kĩ năng viết: trọng tâm là <b>viết chữ cái</b> và <b>liên kết chữ cái</b> thành chữ ghi tiếng. Cuối lớp 1 trở đi thêm chữ hoa và viết văn bản (nhìn viết, nghe viết, nhớ viết).",
+   d:"<p><b>① Về tri thức:</b></p><ul><li>Đường kẻ, dòng kẻ, tọa độ viết chữ.</li><li>Tên gọi các nét chữ, cấu tạo chữ cái, vị trí dấu thanh, dấu phụ.</li><li>Khái niệm liên kết nét chữ / liên kết chữ cái.</li><li>Hình thành biểu tượng về hình dáng, độ cao, sự cân đối, tính thẩm mĩ.</li></ul><p><b>② Về kĩ năng:</b></p><ul><li>Viết nét → liên kết nét thành chữ cái → tạo chữ ghi tiếng.</li><li>Xác định khoảng cách, vị trí cỡ chữ trên vở kẻ ô li: viết <b>đúng mẫu, rõ ràng</b> → cao hơn là <b>nhanh và đẹp</b>.</li><li>Tư thế ngồi, cách cầm bút, cách đặt vở, cách trình bày bài viết.</li></ul>",
+   q:"❓ Nêu các nhiệm vụ cụ thể của dạy học tập viết, phân biệt nhiệm vụ về tri thức và về kĩ năng."}
+  ]},
+  {t:"1.2. Cơ sở khoa học của dạy học tập viết", k:"Chữ viết|Cơ chế viết|Quy định chữ viết",
+   s:"Chữ viết là mã bậc 2 của ngôn ngữ; cơ chế của việc viết; các quy định về chữ viết trong trường tiểu học.",
+   c:[
+  {t:"1.2.1. Chữ viết là phương tiện – chất liệu biểu hiện ngôn ngữ", k:"Saussure|Hjelmslev|2 bước dạy viết",
+   s:"Chữ viết là <b>mã bậc 2</b> của ngôn ngữ (âm thanh là mã bậc 1). Dạy viết chữ = dạy cách thể hiện cái biểu hiện bằng thao tác với dụng cụ và vật liệu viết.",
+   d:"<p><b>Lý luận:</b></p><ul><li><b>Saussure:</b> ngôn ngữ và chữ viết là hai hệ thống tín hiệu khác nhau, nhưng không thể phủ nhận quan hệ gắn bó giữa chữ viết và âm thanh.</li><li><b>Hjelmslev:</b> mỗi mặt tín hiệu lại tách thành <i>hình thức</i> và <i>thể chất</i> → dạy chữ viết là dạy thể hiện 2 mặt ấy bằng thao tác viết.</li></ul><p><b>Rút ra 2 bước trong quy trình dạy viết chữ (lớp 1):</b></p><ol><li>Phân tích, ghép các nét thành chữ cái.</li><li>Rèn kĩ năng liên kết các chữ cái thành chữ ghi âm tiết.</li></ol><p><b>Nhóm chữ theo nét cơ bản:</b> nhóm nét móc (i, u, l…) · nhóm nét cong (c, e, ô, a, q, d, g…). Chữ La-tinh ghi âm tiếng Việt còn có <b>nét dư</b> để liên kết.</p><p>Chữ viết hình thành bằng hoạt động cơ bắp bàn tay – ngón tay, có trình tự thời gian & không gian → phải dạy <b>quy trình nét chữ</b> đi cùng <b>quy trình chuyển động bàn tay</b>.</p>",
+   q:"❓ Vì sao nói chữ viết là “mã của mã”? Nêu hai bước cơ bản trong quy trình dạy viết chữ cho học sinh lớp 1."},
+
+  {t:"1.2.2. Cơ chế của việc viết", k:"Mã hóa 1|Giải mã 2|Ý → lời → chữ",
+   s:"Lời nói là mã bậc 1, chữ viết là mã bậc 2. <b>Viết = mã hóa 2</b>, <b>đọc = giải mã 2 rồi giải mã 1</b>. Do đó dạy đọc và tập viết là hai mặt của một quá trình.",
+   d:"<p>Chuỗi: <b>Ý → (mã hóa 1) → lời nói → (mã hóa 2) → văn bản viết</b></p><ul><li>Đối diện: văn bản viết → giải mã 2 (chuyển thành lời) → giải mã 1 (rút ra ý).</li><li>Việc giải mã bậc 1 (đọc) và mã hóa bậc 2 (viết) là hai mặt của một quá trình thống nhất → <b>tập viết phải gắn với học vần/đọc</b>.</li></ul>",
+   q:"❓ Phân tích quan hệ thứ bậc giữa ngôn ngữ âm thanh và ngôn ngữ viết và hệ quả sư phạm của nó."},
+
+  {t:"1.2.3. Quy định về chữ viết", k:"QĐ 31/2002|Công văn 5150|Bộ GD&ĐT",
+   s:"Mẫu chữ viết trong trường tiểu học ban hành kèm QĐ số 31/2002/QĐ-BGD&ĐT (14/6/2002) và công văn 5150/TH ngày 17/6/2002 của Vụ Giáo dục Tiểu học.",
+   d:"<p><b>4 nguyên tắc của mẫu chữ:</b> tính khoa học – hệ thống · tính thẩm mĩ · tính sư phạm (phù hợp tâm – sinh lí lứa tuổi) · tính kế thừa – phát triển, phù hợp thực tiễn (viết nhanh, viết liền nét).</p>",
+   q:"❓ Nêu 4 nguyên tắc cơ bản của mẫu chữ viết trong trường tiểu học.", c:[
+    {t:"1.2.3.1. Đặc điểm mẫu chữ viết hiện hành", k:"Chữ thường: 1 – 4 đơn vị|Chữ hoa: 2,5 – 4|Dấu thanh: 0,5 ô",
+     s:"Chiều cao cỡ chữ được quy định bằng đơn vị; chữ số cao 2 đơn vị; có 29 chữ hoa kiểu 1 + 5 chữ hoa kiểu 2 (A, M, N, Q, V).",
+     d:"<ul><li>Cao 2,5 đơn vị: b, g, h, k, l, y · cao 1,5: l · cao 1,25: r, s · cao 2: d, đ, p, q · cao 1: các chữ còn lại (ố, ô, ơ, a, ă, â, e, ê, i, u, tr, c, n, m, v, x).</li><li>Dấu thanh: trong ô vuông cạnh 0,5 đơn vị.</li><li>Chữ hoa kiểu 1: cao 2,5 (riêng Y, G cao 4). Chữ hoa có nét cong/lượn → viết liền nét, hạn chế nhấc bút.</li><li>Bổ sung 5 chữ hoa kiểu 2 để HS <b>tự lựa chọn</b> sau khi học xong.</li></ul>"},
+    {t:"1.2.3.2. Cách thể hiện mẫu chữ viết", k:"4 dạng mẫu|Khung kẻ ô vuông|Ô li của HS",
+     s:"4 dạng: chữ đứng nét đều · chữ nghiêng 15° nét đều · chữ nghiêng 15° thanh–đậm. Mỗi chữ trình bày trên khung kẻ ô vuông để dễ xác định tọa độ.",
+     d:"<p>Đơn vị chiều cao/độ rộng được tách đôi (4 ô nhỏ) hoặc tách ba (6 ô nhỏ). Coi đường kẻ ngang trong khung như dòng kẻ ô li → chữ trong bảng mẫu chính là <b>mẫu cỡ vừa (1 đơn vị ≈ 2 li)</b>.</p><p>Giúp dễ xác định <b>điểm đặt bút, điểm dừng bút, quy trình viết</b>.</p>"},
+    {t:"1.2.3.3. Quy định dạy – học viết chữ", k:"Chữ đứng nét đều là chủ yếu|Viết hoa theo quy trình",
+     s:"HS học chữ thường, chữ số, chữ hoa theo kiểu <b>viết đứng, nét đều</b>. Nơi có điều kiện mới dạy thêm kiểu nghiêng 15° thanh – đậm.",
+     d:"<ul><li>Dạy chữ hoa theo quy trình: <b>nhận diện → tập tô → tập viết nét cơ bản → viết từng chữ cái</b> → từ viết đúng đến viết thành thạo, viết đẹp.</li><li>Căn cứ Chương trình Ngữ văn 2018, yêu cầu kĩ thuật viết từng lớp nằm trong CT, SGK Tiếng Việt và vở Tập viết tương ứng.</li></ul>"}
+   ]}
+  ]},
+
+  {t:"1.3. Các nguyên tắc dạy học tập viết", k:"8 nguyên tắc|Đa giác quan|Nhất quán",
+   s:"8 nguyên tắc cho giai đoạn đầu cấp tiểu học – thời điểm dễ hình thành thói quen xấu khó sửa.",
+   d:"<p>💡 <i>“Nếu trẻ có thói quen không tốt trong cách viết, tư thế ngồi, cách tạo hình chữ viết, thì những thói quen ấy rất khó thay đổi.”</i></p>",
+   q:"❓ Trình bày 8 nguyên tắc dạy học tập viết và nêu ví dụ minh họa cho mỗi nguyên tắc.", c:[
+    {t:"1.3.1. Dạy viết theo cách tiếp cận đa giác quan", k:"Thính giác|Thị giác|Vận động", s:"Viết chữ liên quan 3 quá trình xảy ra đồng thời: nghe âm thanh thể hiện chữ viết, nhìn chữ, thực hiện vận động tạo chữ.", d:"<p>Theo White Plains, trẻ viết dễ hơn khi GV kết hợp cả ba đường: mắt nhìn – tai nghe – tay luyện tập.</p>"},
+    {t:"1.3.2. Dạy trẻ tạo hình chữ bằng một nét bút liên tục", k:"Nhất quán hình chữ|Rê bút/lia bút", s:"Trẻ nên học tạo hình <b>1 chữ / 1 lần viết</b>; dù một số chữ (x, d, a) cần nhấc bút vẫn hướng dẫn rê/lia bút tạo kiểu viết liên tục.", d:"<p>Mục tiêu: chỉ có một nét, hạn chế viết đứt nét – viết dựng.</p>"},
+    {t:"1.3.3. Tập trung vào hình dạng hơn kích cỡ", k:"Huơ tay trong không khí|Cả cánh tay", s:"Khi học chữ mới, cho trẻ huơ tay tạo nét trong không khí với <b>toàn bộ cánh tay</b> (chỉ cánh tay), thay vì ép viết đúng kích cỡ ngay trên giấy.", d:"<p>Ưu tiên nhận biết hình dạng chữ trước, độ rõ ràng/cân đối tính sau.</p>"},
+    {t:"1.3.4. Dạy nhóm chữ có cấu tạo tương đồng", k:"c – x|i trước y", s:"Dạy gộp chữ có cấu tạo tương đồng, dùng chuỗi từ có hình dạng liên quan.", d:"<p>Ví dụ: chữ <b>c, x</b> bắt đầu cùng nét cong hở → dạy gộp nhóm. Dạy <b>i trước y</b> vì i dễ viết hơn và hay dùng hơn.</p>"},
+    {t:"1.3.5. Tách rời những chữ có hình dạng đối nhau", k:"Chữ dễ lẫn|Dạy trước cặp dễ lẫn", s:"Trẻ ít nhầm nếu được học <b>một chữ của cặp dễ lẫn trước</b> chữ còn lại; GV cần miêu tả cách viết các chữ dễ nhầm.", d:"<p>Ví dụ cặp p/q, b/d, n/r, g/y.</p>"},
+    {t:"1.3.6. Gợi ý bằng mũi tên / mô hình", k:"Chữ lược thành nét|Chép theo mẫu", s:"Trong nhóm/lớp lớn, dùng mũi tên và chữ mẫu viết lược thành các nét để trẻ không viết đi viết lại chữ sai dạng.", d:"<p>Công cụ kiểm soát việc luyện tập hàng loạt.</p>"},
+    {t:"1.3.7. Tích hợp viết với âm và chữ", k:"Nói to khi viết|Liên kết trong từ", s:"Trong lúc tập viết, trẻ đọc lớn các âm thể hiện chữ đang viết; khi dạy viết từ, GV làm rõ kết nối giữa các con chữ.", d:"<p>Gắn viết với đọc → củng cố cả hai.</p>"},
+    {t:"1.3.8. Hướng đến tốc độ và tính cân đối", k:"Không quá nhấn tốc độ|Tiêu chuẩn thay đổi", s:"Phát triển tốc độ nhanh vừa phải; tiêu chuẩn rõ ràng – cân đối <b>thay đổi theo mục đích của việc viết</b>.", d:"<p>Giúp HS rèn vở sạch – chữ đẹp, viết hiệu quả ở các nhiệm vụ học tập khác.</p>"}
+   ]},
+
+  {t:"1.4. Chương trình, nội dung, cấu trúc bài học", k:"Lớp 1|Lớp 2|Lớp 3|Lớp 4–5: không có",
+   s:"Lớp 1 viết đúng chữ thường, chữ số, biết chữ hoa · Lớp 2–3 thành thạo chữ thường, đúng chữ hoa · <b>Lớp 4, 5 không có nội dung dạy tập viết.</b>",
+   d:"<p><b>Yêu cầu kĩ thuật lớp 1:</b> ngồi thẳng lưng, 2 chân vuông góc mặt đất, 1 tay úp lên góc vở, 1 tay cầm bút, không tì ngực vào mép bàn, mắt–vở khoảng 25 cm, cầm bút 3 ngón (ngón cái – ngón trỏ – ngón giữa).</p>",
+   q:"❓ So sánh yêu cầu kĩ thuật viết ở lớp 1, 2 và 3; vì sao lớp 4, 5 không có nội dung tập viết?", c:[
+    {t:"1.4.1. Chương trình dạy học tập viết", k:"Lớp 1|Lớp 2|Lớp 3|Lớp 4–5: không có", s:"Nội dung được phân bố theo lớp và học kỳ. <i>(Sinh viên thống kê theo mục lục SGK – bảng gốc trong file đã mất do OCR.)</i>",
+     d:"<p class='note'>📌 <b>Cần bổ sung từ SGK:</b> bảng “Nội dung dạy học tập viết ở lớp 1, 2, 3” trong file gốc bị mất. Bạn đối chiếu mục lục vở <i>Tập viết</i> 1–3 (bộ CTST / Kết nối / Cánh Diều) để điền.</p>"},
+    {t:"1.4.2. Hệ thống nét chữ cơ bản", k:"4 nhóm nét|4 nét bổ sung", s:"Chữ cái tiếng Việt nằm trong hệ chữ La-tinh, tạo bởi nét cơ bản + một số nét bổ sung.",
+     d:"<p><b>Nhóm nét cong:</b> cong kín, cong hở trải, cong hở phải.</p><p><b>Nhóm nét thẳng:</b> thẳng đứng, thẳng ngang, xiên trái/phải.</p><p><b>Nhóm nét móc:</b> móc xuôi, móc ngược, móc hai đầu, móc hai đầu có thắt ở giữa, nét thắt.</p><p><b>Nhóm nét khuyết:</b> khuyết trên, khuyết dưới.</p><p><b>Nét bổ sung:</b> nét hất, nét chấm, nét gãy, nét cong nhỏ.</p><p><i>Ví dụ:</i> chữ <b>k</b> = nét khuyết xuôi + nét móc hai đầu có thắt; chữ <b>i</b> = nét móc ngược + nét hất + nét chấm.</p>",
+     q:"❓ Phân loại nét chữ tiếng Việt và cho ví dụ chữ cái tạo từ mỗi nhóm nét."},
+    {t:"1.4.3. Cấu trúc bài học trong SGK CTST", k:"Tên bài|Yêu cầu viết|Câu ứng dụng", s:"Mỗi bài tập viết gồm: tên bài + mẫu chữ (chữ thường/hoá hoặc mẫu từ) + câu ứng dụng.",
+     d:"<ul><li><b>Lớp 1:</b> tên bài · yêu cầu viết chữ cái · câu ứng dụng.</li><li><b>Lớp 2:</b> tên bài · mẫu chữ cái viết hoa · câu ứng dụng.</li><li><b>Lớp 3:</b> tên bài · mẫu chữ viết từ ứng dụng · câu ứng dụng.</li></ul>"}
+   ]},
+
+  {t:"1.5. Các phương pháp dạy tập viết", k:"Trực quan|Đàm thoại gợi mở|Thực hành|Kĩ năng chuyên biệt",
+   s:"4 phương pháp chính, luôn đi từ <b>quan sát mẫu → phân tích – hỏi đáp → luyện tập nhiều lần → rèn kĩ năng đặc thù</b>.",
+   d:"<p>Quy luật chung: <i>Viết đúng → viết đúng dòng → đúng tốc độ</i>, luyện tập đồng bộ ở lớp và ở nhà.</p>",
+   q:"❓ Phân tích các phương pháp dạy học tập viết và nêu điều kiện để từng phương pháp phát huy hiệu quả.", c:[
+    {t:"1.5.1. Phương pháp trực quan", k:"Mắt nhìn – tai nghe – tay luyện|Chữ mẫu", s:"Chữ mẫu là hình thức trực quan ở <b>tất cả</b> các bài tập viết: chữ mẫu in sẵn, chữ phóng to trên bảng, chữ trong vở, hộp chữ mẫu.",
+     d:"<ul><li>Tiêu chuẩn chữ mẫu: <b>đúng chữ quy định, rõ ràng và đẹp</b>.</li><li>Chữ viết của GV khi chữa bài, chấm bài cũng là một loại chữ mẫu → GV phải viết đúng mẫu.</li><li>Đọc mẫu khi dạy âm mà địa phương hay nhầm lẫn; đọc đúng ⇔ viết đúng.</li><li>Kết hợp quan sát, so sánh tương đồng giữa chữ mới và chữ đã học.</li></ul>"},
+    {t:"1.5.2. Phương pháp đàm thoại gợi mở", k:"Giai đoạn đầu tiết|Hỏi cấu tạo chữ", s:"Dùng ở đầu tiết học: hệ thống câu hỏi dẫn dắt HS phân tích cấu tạo chữ, độ cao, nét nào viết trước/sau, so sánh với chữ đã học.",
+     d:"<p><i>Ví dụ chữ r:</i> “Chữ r cấu tạo bằng nét nào?” (nét xiên phải + 1 nét móc ngược trái + 1 nét thắt) · “Chữ r cao mấy ô li?” · “Nét nào viết trước?”</p><p>GV là <b>người tổ chức</b>, HS là người phân tích.</p>"},
+    {t:"1.5.3. Phương pháp thực hành luyện tập", k:"Đúng hình → đúng dòng → đúng tốc độ", s:"Luyện tập đi từ thấp đến cao: viết đúng hình dáng, cấu tạo, kích thước → viết đúng dòng → đúng tốc độ quy định; đồng bộ ở lớp và ở nhà.",
+     d:"<p><b>3 hình thức luyện viết:</b></p><ul><li>Viết chữ vào bảng con.</li><li>Luyện viết trong vở tập viết.</li><li>Luyện viết khi học các môn khác (tận dụng ghi chép bài học).</li></ul><p>GV cần nghiêm khắc về chất lượng chữ viết ở <b>tất cả</b> các môn học → sự kiên trì, cẩn thận, yêu nghề – mến trẻ.</p>"},
+    {t:"1.5.4. Kĩ năng chuyên biệt", k:"Tư thế|Kí hiệu vở|Nét – chữ – từ|Số", s:"Nhóm kĩ năng đặc thù của tiết Tập viết, cần rèn thường xuyên.",
+     d:"<ul><li>Rèn tư thế ngồi viết, cách cầm bút, cách đặt vở.</li><li>Nắm các kí hiệu trong vở tập viết.</li><li>Viết các nét cơ bản.</li><li>Nối nét → con chữ → chữ ghi tiếng → chữ thành từ ngữ.</li><li>Viết số và trình bày số.</li></ul><p><i>(Tham khảo Học phần Rèn kĩ năng sử dụng Tiếng Việt.)</i></p>"}
+   ]},
+
+  {t:"1.6. Tổ chức dạy bài tập viết", k:"Điều kiện chuẩn bị|Quy trình chung 7 bước",
+   s:"Dạy tập viết là dạy HS <b>thực hành</b>: quan sát chữ mẫu → luyện bảng con → mới viết vào vở. Kết quả phụ thuộc điều kiện cơ sở vật chất (ánh sáng, bàn ghế, bút, vở, bảng con).",
+   d:"<p>Trọng tâm là hoạt động của HS: quan sát trực tiếp chữ mẫu và cách viết của GV, nghe gợi ý, <b>tự phân tích</b> để hình thành biểu tượng chữ viết, luyện tập nhiều lần, được sửa rồi mới viết vào vở.</p>",
+   q:"❓ Trình bày quy trình chung dạy học một bài Tập viết và nêu vai trò của từng bước.", c:[
+    {t:"1.6.1. Điều kiện chuẩn bị", k:"Lớp học|Ánh sáng|Bàn ghế|Dụng cụ", s:"Chuẩn bị tốt cơ sở vật chất → tâm thế thoải mái, duy trì nề nếp học tập tốt.",
+     d:"<p>Dụng cụ: bảng con, bút viết, vở, phấn… · Không gian: lớp học, ánh sáng, bàn ghế.</p>"},
+    {t:"1.6.2. Quy trình chung", k:"Bài cũ → Bài mới → Viết mẫu → Bảng → Vở → Chấm chữa → Củng cố", s:"7 bước chuẩn của một tiết Tập viết — <b>công thức lặp lại ở mọi chương sau này</b>.",
+     d:"<p><b>Bước 1 – Kiểm tra, củng cố bài cũ</b> (2 cách): HS viết bảng lớp / bảng con chữ đã học ở bài trước; hoặc GV nhận xét bài vở đã thu, cho luyện lại từ khó.</p><p><b>Bước 2 – Dạy bài mới:</b></p><ul><li><b>a. Giới thiệu bài:</b> đọc cả tiếng, giải nghĩa từ/dòng ứng dụng ngắn gọn; HS đọc lại toàn bài (lớp 1 & đầu lớp 2 kết hợp đánh vần).</li><li><b>b. Hướng dẫn viết:</b> <i>phân tích cấu tạo chữ</i> (chữ cái · tổ hợp chữ ghi âm/vần/từ/câu) → <i>GV viết mẫu</i> (nêu điểm đặt bút, chiều hướng nét, thứ tự viết, liên kết, khoảng cách, viết dấu) → <i>HS luyện viết trên bảng</i> (đối chiếu – nhận xét – sửa).</li><li><b>c. HS viết vào vở</b> (GV viết mẫu lên dòng kẻ trên bảng mô phỏng).</li><li><b>d. Chấm, chữa bài.</li><li><b>e. Củng cố bài viết:</i> nhận xét ưu/khuyết điểm, HS viết bảng, trò chơi viết chữ tích hợp.</li></ul>",
+     q:"❓ Trình bày quy trình dạy học một bài Tập viết gồm những bước nào? GV viết mẫu phải chú ý điều gì?"}
+   ]}
+ ]
+});
+CH.push({
+ no:"CHƯƠNG 2", emoji:"🔤", title:"DẠY HỌC CHÍNH TẢ", color:"#ff9f43",
+ k:"Chính tả ngữ âm|Chính tả ngữ nghĩa|5 nguyên tắc|4 kiểu bài",
+ s:"Chính tả là <b>hệ thống quy tắc viết thống nhất</b> của một ngôn ngữ, mang tính xã hội – không cho phép sáng tạo cá nhân. Tiếng Việt thuộc loại hình đơn lập – phân tiết, chữ viết là chữ ghi âm → chính tả tiếng Việt là <b>loại chính tả ngữ âm</b>.",
+ d:"<p>Đặc trưng quan trọng: mỗi âm tiết được viết thành <b>một khối chữ</b>, tách rời với âm tiết trước/sau → giúp nhận diện hình vị từ, nhưng cũng là nguồn gây nhầm lẫn.</p><p>Ba chiến lược viết chính tả (Roslyn, 1997): <b>ngữ âm · hình ảnh · ý nghĩa</b>.</p>",
+ q:"❓ Phân tích ba chiến lược viết chính tả và ứng dụng của chúng trong dạy học.",
+ c:[
+  {t:"2.1. Chính tả và học viết chính tả", k:"Khái niệm|Ba chiến lược",
+   s:"Khái niệm chính tả; các chiến lược viết chính tả cần hình thành cho người học.",
+   c:[
+  {t:"2.1.1. Khái niệm chính tả", k:"Phép viết đúng chuẩn|Không sáng tạo cá nhân|3 mục đích",
+   s:"Theo nghĩa từ nguyên: phép viết đúng / lối viết hợp với chuẩn. Về mặt ngôn ngữ: hệ thống quy tắc viết thống nhất, gồm cách viết hoa tên riêng, phiên âm tên riêng nước ngoài.",
+   d:"<p><b>Ba mục đích / chức năng:</b></p><ul><li><b>Ngữ cảnh (nội dung):</b> ghi nhận ý nghĩa khi viết.</li><li><b>Xã hội:</b> giúp người đọc đọc đúng điều được viết – người đọc và người viết chia sẻ kì vọng chung về nghi thức, quy tắc.</li><li><b>Chức năng:</b> chuẩn làm người đọc hiểu chính xác; nhưng <i>ngữ cảnh</i> lại có thể ảnh hưởng đến tính chính xác chính tả của người viết.</li></ul>",
+   q:"❓ Định nghĩa chính tả và nêu chức năng, mục đích của chính tả trong giao tiếp."},
+  {t:"2.1.2. Ba chiến lược viết chính tả", k:"Ngữ âm|Hình ảnh|Ý nghĩa|Roslyn 1997",
+   s:"Người viết thành thạo dùng đồng thời kiến thức về <b>âm thanh</b>, <b>hình dạng chữ</b> và <b>ý nghĩa</b> của từ. Mọi phương pháp dạy chính tả đều phải chứa thông tin về cách hệ thống chính tả được xây dựng.",
+   d:"<p><b>① Ngữ âm (âm thanh – biểu tượng):</b></p><ul><li>Tên các con chữ; âm thể hiện bằng kí hiệu phụ âm/nguyên âm.</li><li>Nhận biết phần bắt đầu và phần còn lại của một tiếng (s-ang, t-ỗt).</li><li>Mẫu hình chính tả: chuỗi/nhóm chữ xuất hiện nhiều từ có chung đơn vị âm (cay – tay – may áo).</li></ul><p><b>② Hình ảnh (hình dạng chữ viết):</b> biểu tượng chữ viết dùng để viết từ · khoảng cách giữa các từ · một tổ hợp con chữ có thể thể hiện nhiều âm · một âm có thể viết bằng nhiều chữ.</p><p><b>③ Ý nghĩa:</b> dùng đơn vị ý nghĩa để đọc/viết: <i>bát/bác · mở cửa/mỡ heo</i>. Có khiếm khái quát: “gi” trong giành giật, “d” trong để dành (cùng âm /z/).</p><p>🎯 <b>Điểm mấu chốt sư phạm:</b> dạy chính tả phải là hoạt động <b>nêu và giải quyết vấn đề</b>, không phải học thuộc lòng máy móc.</p>",
+   q:"❓ Phân tích mối quan hệ âm thanh – hình ảnh – ý nghĩa trong việc học chính tả."}
+  ]},
+  {t:"2.2. Nguyên tắc và phương pháp dạy học chính tả", k:"5 nguyên tắc|Ngữ âm|Ngữ nghĩa|Vô thức",
+   s:"<b>Đây là cấu trúc lặp lại</b>: mỗi nguyên tắc (.x.1) luôn đi kèm một mục “phương pháp dạy học tương ứng” (.x.2).", 
+   d:"<p>💡 Ôn theo cặp — nhớ 1 nguyên tắc là nhớ luôn 1 nhóm phương pháp.</p>",
+   q:"❓ Trình bày 5 nguyên tắc dạy học chính tả và phương pháp tương ứng với mỗi nguyên tắc.", c:[
+    {t:"2.2.1. Chính tả ngữ âm", k:"“Nói thế nào viết thế nào”|Đọc chính âm – nghe viết",
+     s:"Hình thành trên ngữ học tiếng Việt (đơn lập – phân tiết, chữ ghi âm): <b>phát âm đúng thì viết đúng</b> → phương pháp đọc chính âm, phân tích ngữ âm.",
+     d:"<p><b>Phương pháp:</b> đọc chính âm, phân tích cấu tạo âm tiết, luyện phát âm từng âm tiết để phân biệt cách viết.</p><p><b>⚠️ Hạn chế (hay ra đề):</b> nguyên tắc này có xu hướng bị <b>tuyệt đối hóa</b>:</p><ul><li>Mọi địa phương đều có sai lệch so với chính âm; chính âm của từng GV/HS không hoàn toàn thống nhất.</li><li>GV cố đọc “đúng chuẩn” làm âm thanh méo → HS nhầm và viết sai (VD GV đọc “ban” → HS viết “banh”).</li><li>Nặng về luyện phát âm, bỏ qua <b>tốc độ viết</b>, bỏ qua phân biệt nghĩa, bỏ qua nghe đọc cả câu – ngữ điệu để chấm câu.</li><li>Lạm dụng hình thức nghe–đọc ở cả 3 lớp.</li></ul><p><b>Đề xuất:</b> tăng cường tri giác <b>thị giác</b> (ghi nhớ mặt chữ gắn nghĩa) và rèn từ nghĩa → chữ thay vì chỉ từ âm.</p>",
+     q:"❓ Phân tích ưu – nhược điểm của nguyên tắc chính tả ngữ âm và giải pháp khắc phục."},
+    {t:"2.2.2. Chính tả ngữ nghĩa", k:"Âm – chữ – nghĩa|Dùng ngữ cảnh đoán từ",
+     s:"Viết chính tả (đặc biệt nghe–viết) là quá trình kết hợp <b>ba yếu tố âm, chữ, nghĩa</b> thành một tổ hợp thống nhất.",
+     d:"<p><b>Phương pháp (2 hướng):</b></p><ol><li>Cho HS đọc – nói – viết nhiều loại văn bản <b>có mục đích</b> (không chỉ môn Tiếng Việt) để lĩnh hội cả 3 mặt từ một cách tự nhiên → xây dựng nền tảng.</li><li>Tăng cường tri giác thị giác ghi nhận mặt chữ gắn với nghĩa (đọc hiểu) + tập chép / viết chính tả từ <b>ghi nhớ mặt chữ</b> → khắc phục lỗi do đọc chính âm gây ra.</li></ol><p>HS viết chính tả giỏi là HS biết <b>dùng ngữ cảnh để đoán mặt chữ</b> cần viết.</p>",
+     q:"❓ Vì sao cần dạy chính tả theo nguyên tắc ngữ nghĩa? Nêu hai phương pháp tương ứng."},
+    {t:"2.2.3. Quan tâm đến kinh nghiệm ngôn ngữ của người học", k:"Phương ngữ cá nhân|“Sai gì học nấy”|Dạy theo khu vực",
+     s:"Mỗi HS mang đến lớp một vốn kinh nghiệm tiếng Việt (hình thành chủ yếu từ lời nói – <i>hoạt động lời nói dạng nói</i>) → phải khai thác, vận dụng vốn ấy.",
+     d:"<p><b>Phương pháp:</b></p><ul><li>GV từng bước hướng dẫn HS <b>đối chiếu phương ngữ cá nhân với chuẩn âm</b> tiếng Việt, nắm hệ thống chữ viết và quy tắc chính tả một cách có ý thức.</li><li>Thực hiện phương châm <b>“Sai gì học nấy”</b>: điều tra lỗi chính tả theo khối lớp, theo vùng phương ngữ → lập danh sách từ hay sai theo tần số và độ phân bố → xác định <b>trọng điểm chính tả</b> cần dạy.</li><li>Đây cũng gọi là <b>dạy chính tả theo khu vực</b> (Lê Phương Nga).</li></ul>",
+     q:"❓ Giải thích phương châm “Sai gì học nấy” và cách thức tổ chức dạy chính tả theo khu vực."},
+    {t:"2.2.4. Quan hệ giữa chính tả vô thức, ý thức, tự động hóa", k:"Chính tả tích cực|Chính tả tiêu cực|Máy móc",
+     s:"Học chính tả đi từ <b>có ý thức</b> (nắm quy tắc + rèn vận dụng) → sau đó <b>tự động hóa</b> (nỗ lực có ý thức giảm dần, viết đúng trở thành kĩ năng).",
+     d:"<p>Ngoài ra HS còn lĩnh hội <b>không tự giác</b> qua đọc viết văn bản hàng ngày → kiến thức tiềm ẩn, vận dụng vô thức.</p><p><b>Phương pháp tương ứng (2 cặp):</b></p><ul><li><b>Chính tả tích cực:</b> nắm quy tắc, mẹo luật rồi vận dụng vào viết.</li><li><b>Chính tả tiêu cực:</b> nhận diện lỗi sai trong bài mình/bạn → phân tích, sửa, ghi lại từ sai → hướng đến cái đúng. <i>“Làm lỗi là một phần tất yếu của quá trình học tập.”</i> Tuy gọi là tiêu cực nhưng tạo tác dụng tích cực.</li><li><b>Máy móc – cơ giới:</b> không cho HS biết quy tắc, chỉ hướng dẫn viết đúng từng từ/cụm; bên cạnh đó là cách học tích lũy qua đọc viết – giao tiếp mở rộng.</li></ul>",
+     q:"❓ So sánh “phương pháp chính tả tích cực” và “phương pháp chính tả tiêu cực”."},
+    {t:"2.2.5. Phối hợp nhiều biện pháp trong dạy chính tả", k:"Trí giác phức hợp|Mắt – tai – tay – đầu",
+     s:"Học viết chính tả là quá trình sử dụng <b>phức hợp các giác quan</b>: mắt nhìn, tai nghe, tay viết + trí nhớ hình ảnh (chữ viết, nét chữ) + trí nhớ từ ngữ logic (khái niệm, nghĩa).",
+     d:"<p>⚠️ HS sẽ khó khăn nếu chỉ được dạy 1–2 biện pháp (ghi nhớ–tái hiện, nghe đọc lớn, đọc chính âm) mà thiếu <b>“đầu nghĩ”</b>.</p><p><b>Phương pháp:</b> phối hợp chính tả ngữ âm ↔ ngữ nghĩa · tích cực ↔ tiêu cực · sai chữ nào sửa chữ ấy · theo khu vực · cung cấp quy tắc – mẹo luật.</p>",
+     q:"❓ Vì sao phải phối hợp nhiều biện pháp trong dạy chính tả? Cho ví dụ."}
+   ]},
+  {t:"2.3. Chương trình, nội dung, cấu trúc bài học", k:"Lớp 1: HK1 không có|Lớp 1 HK2: 2 tiết/tuần|Lớp 2–3: 1 tiết/tuần",
+   s:"<b>Mục tiêu:</b> giúp HS truyền đạt ý tưởng rõ ràng bằng ngôn ngữ viết và giúp người đọc hiểu dễ dàng. <b>Nhiệm vụ:</b> nắm hệ thống chữ viết + quy tắc – mẹo luật; viết đúng chuẩn; hình thành thói quen và tốc độ viết hợp lí.",
+   d:"<p><b>Chương trình:</b> lớp 1 – HK1 không có bài chính tả riêng; từ tuần 19 HK2 mỗi tuần 2 tiết · lớp 2 – mỗi tuần 1 tiết · lớp 3 – 1 tiết/tuần (phân bố ở các tuần chẵn).</p>",
+   q:"❓ Nêu mục tiêu, nhiệm vụ và phân bố thời lượng dạy chính tả ở lớp 1, 2, 3.", c:[
+    {t:"2.3.1. Mục tiêu & nhiệm vụ", k:"Truyền đạt ý tưởng|Viết đúng chuẩn|Tốc độ hợp lí", 
+     s:"Giúp HS với tư cách là người viết truyền đạt ý tưởng rõ ràng bằng ngôn ngữ viết; giúp người đọc hiểu dễ dàng.",
+     d:"<ul><li>Nắm hệ thống chữ viết tiếng Việt và các quy tắc, mẹo luật chính tả.</li><li>Viết đúng với chuẩn mực được quy định thống nhất, thừa nhận trong toàn dân → giao tiếp không trở ngại.</li><li>Thủ pháp viết các từ ngữ không quen thuộc: nắm kiến thức ngữ âm và vận dụng khi viết.</li><li>Tốc độ viết hợp lí, ổn định; thói quen viết hợp với chuẩn chính tả.</li></ul>"},
+    {t:"2.3.2. Nội dung dạy chính tả", k:"Lớp 1 – 2 – 3", s:"<i>(Sinh viên thống kê theo mục lục sách.)</i> Cấu trúc bài học: lớp 1 – tựa bài + bài tập; lớp 2 – tựa bài + đoạn trích + bài tập; lớp 3 – tựa bài + bài tập.",
+     d:"<p class='note'>📌 Bảng “Nội dung dạy chính tả” trong file gốc bị mất do OCR — đối chiếu mục lục SGK Tiếng Việt 1–2–3.</p>"},
+    {t:"2.3.3. Quy trình & phương pháp dạy chính tả", k:"4 kiểu bài|Tập chép|Nghe – viết|Trí nhớ|Âm – vần", 
+     s:"4 kiểu bài chính tả, mỗi kiểu có một “điểm tựa” khác nhau: bài viết in/chép sẵn, bài do GV đọc, trí nhớ của HS, hoặc hệ thống âm – vần.",
+     d:"<p>🎯 <b>Mẹo nhớ:</b> <b>N</b>hìn viết → <b>N</b>ghe viết → <b>T</b>rí nhớ → <b>Âm – vần</b>.</p>",
+     q:"❓ Phân tích 4 kiểu bài học chính tả và điều kiện sử dụng từng kiểu.", c:[
+      {t:"(1) Tập chép (nhìn – viết)", k:"Thị giác|Phương ngữ", s:"Giúp HS tri nhận vấn đề chính tả bằng thị giác, đặc biệt hữu ích với các trường hợp chính tả phương ngữ.",
+       d:"<p><b>Các bước:</b></p><ul><li>HS đọc lại đoạn cần chép; GV đặt câu hỏi giúp hiểu nghĩa và ghi nhớ mặt chữ.</li><li>Giải thích nghĩa từ bằng ngữ cảnh, tranh ảnh/động tác trực quan, đặt câu.</li><li>Đánh vần tiếng khó, dễ viết sai do phương ngữ hoặc do một âm có nhiều hình thức chữ.</li><li>HS nhìn viết đoạn vào vở (GV nhắc cách trình bày).</li></ul>"},
+      {t:"(2) Nghe – viết", k:"Chuyển âm thành chữ|Nghe – hiểu", s:"Luyện khả năng chuyển âm thanh nghe được thành chữ viết đúng chính tả, rèn nghe – hiểu đúng nghĩa từ, câu, đoạn.",
+       d:"<p><b>Các bước:</b></p><ul><li>Đọc lại đoạn, đàm thoại gợi mở, làm rõ nghĩa; nhận diện tiếng dễ sai.</li><li>HS đọc lại đoạn được yêu cầu viết.</li><li>GV đọc (nhắc HS đếm từ, lùi 1–2–3 ô theo loại), nhắc viết chữ in hoa cho đầu dòng thơ/đầu câu/tên riêng, viết dấu chấm cuối câu.</li><li>HS tự đánh giá bài viết của mình và của bạn.</li></ul>"},
+      {t:"(3) Chính tả trí nhớ", k:"Nhớ – viết|Đã học thuộc", s:"Điểm tựa là <b>khả năng ghi nhớ và tái hiện</b> văn bản của chính HS: viết lại toàn bài hoặc trích đoạn bài đọc đã học thuộc.",
+       d:"<p>GV dành đủ thời gian cho HS tự nhớ lại nội dung và hình thức chữ viết, có biện pháp gợi ý, cho đọc thuộc lòng vài lượt trước khi viết, rồi kiểm tra lại bài.</p><p>Thực hiện ở giai đoạn HS đã quen và nhớ hình thức chữ viết.</p>"},
+      {t:"(4) Bài tập âm – vần", k:"6 nhóm bài tập|Bắt buộc & lựa chọn", s:"Hệ thống phong phú, rèn viết đúng trong các trường hợp khó/dễ lẫn, hình thành kỹ năng tự nhiên – bền vững.",
+       d:"<p><b>6 nhóm bài:</b> điền ô trống · tìm từ có đặc điểm chính tả · phân biệt cách viết chữ · giải câu đố · rút quy tắc từ bài đã làm · phát hiện và chữa lỗi.</p><p><b>Nội dung ôn quy tắc:</b> viết hoa · đánh dấu thanh · phân biệt <i>l/n, s/x, ch/tr, d/gi</i> · <i>n/ng, c/t</i> · <i>au/ao, im/iêm, ip/iêp, uc/ut, ên/ênh, ác/ât, uôn/uông</i> · thanh hỏi/than ngã · âm chính <i>o/ô</i>.</p><p><b>Hình thức:</b> điền âm vần/dấu thanh · tìm phần vần · phân tích cấu tạo vần · tìm quy tắc · điền tiếng vào chỗ trống · tìm tiếng trong ngoặc · giải câu đố · tìm từ theo hình thức/mô hình đã cho.</p><p><b>Bắt buộc</b> (cho tất cả HS, số lượng giảm dần theo lớp) ↔ <b>Lựa chọn</b> (theo vùng phương ngữ của HS).</p>",
+       q:"❓ Phân biệt bài tập chính tả bắt buộc và bài tập chính tả lựa chọn."}
+     ]},
+    {t:"2.4. Thiết kế kế hoạch dạy học, giảng tập", k:"SV thiết kế|Thực hành giảng", s:"SV thiết kế bài giảng và tập giảng trên lớp.", d:"<p>🎯 Áp dụng ngay Chương 6 (tiến trình thiết kế bài dạy) cho môn chính tả.</p>", q:"❓ Thiết kế kế hoạch bài dạy chính tả, trình bày và thực hành dạy trên lớp."}
+   ]},
+  {t:"HƯỚNG DẪN TỰ HỌC – Chương 2", k:"4 câu lý thuyết|4 bài tập",
+   s:"<b>Lý thuyết:</b> nhiệm vụ · chương trình – cấu trúc 3 kiểu bài (cả 3 bộ sách) · vận dụng PP có ý thức trong xây dựng bài tập chính tả theo khu vực · thiết kế kế hoạch bài dạy.",
+   d:"<ol><li>Trình bày nhiệm vụ của dạy học chính tả ở tiểu học.</li><li>Trình bày chương trình, nội dung, cấu trúc bài học từng kiểu bài chính tả lớp 1, 2, 3 theo chương trình 2018 (cả 3 bộ sách).</li><li>Trình bày vấn đề vận dụng phương pháp có ý thức trong việc xây dựng các bài tập chính tả, nhất là chính tả theo khu vực.</li><li>Thiết kế kế hoạch bài dạy chính tả, trình bày và thực hành dạy trên lớp.</li></ol>"}
+ ]
+});
+CH.push({
+ no:"CHƯƠNG 3", emoji:"📖", title:"DẠY HỌC KỂ CHUYỆN", color:"#2ecc71",
+ k:"Nghe – nói|Nắm ý → diễn ý|10 biện pháp|Lớp 1–3 trọng tâm",
+ s:"Kể chuyện là <b>tạo lập ngôn bản dạng nói từ ngôn bản dạng viết</b>: HS chuyển hóa cấu trúc <b>ý nghĩa</b> của văn bản thành <b>hệ thống ý tưởng</b> trong đầu, rồi bộc lộ ra lời kể.",
+ d:"<p>Cơ chế gồm 2 giai đoạn: <b>nắm ý – nhớ ý</b> (chuyển lời của văn bản thành ý của bản thân) → <b>diễn ý</b> (chuyển ý thành lời kể).</p><p>Đặc điểm: hoạt động <b>đơn thoại</b> (một người nói, các bạn nghe) nhưng lại là hoạt động <b>giao tiếp</b> gián tiếp với tác giả và trực tiếp với GV – bạn học.</p>",
+ q:"❓ Phân tích cơ chế của hoạt động kể chuyện trong tiết học tiểu học.",
+ c:[
+  {t:"3.1. Những vấn đề chung về hoạt động kể chuyện", k:"Khái niệm|Cơ chế|Nhân cách",
+   s:"Khái niệm kể chuyện; cơ chế nắm ý – diễn ý; ý nghĩa của kể chuyện đối với sự phát triển nhân cách HS.",
+   c:[
+  {t:"3.1.1. Khái niệm về kể chuyện", k:"5 cách hiểu|Nhân văn|Giao tiếp|Tái tạo|Đơn thoại",
+   s:"5 cách hiểu: hoạt động nhân văn phổ quát · hoạt động giao tiếp · tạo lập ngôn bản nói từ ngôn bản viết · sử dụng tiếng Việt dưới hình thức đơn thoại · quá trình chuyển hóa nghĩa thành ý.",
+   d:"<p>💡 5 cách này luôn đi từ <b>toàn diện → cụ thể trong lớp học</b>.</p>",
+   q:"❓ Trình bày khái niệm kể chuyện theo 5 cách hiểu và nêu ý nghĩa sư phạm của mỗi cách.", c:[
+    {t:"(1) Hoạt động nhân văn phổ quát", k:"Toàn cầu|Có tính toàn cấu", s:"Kể chuyện = thuật lại nội dung một truyện kể văn học đã nghe/đọc — thói quen có tính toàn cầu, mọi nền văn hóa đều có.", d:"<p>Chuyện kể là một phần của đàm thoại, hồi tưởng, kế hoạch, hi vọng và sợ hãi của con người.</p>"},
+    {t:"(2) Là hoạt động giao tiếp", k:"Gián tiếp|HS ↔ tác giả, HS ↔ HS", s:"Dạy Tiếng Việt là dạy giao tiếp → kể chuyện là giao tiếp gián tiếp thông qua văn bản truyện / lời kể của GV, cộng với tương tác trực tiếp giữa HS và giữa GV – HS.", d:"<p>Người đọc/nghe truyện ↔ tác giả – người viết truyện; đồng thời trao đổi với nhau về truyện đã nghe/đọc.</p>"},
+    {t:"(3) Tạo ngôn bản nói từ ngôn bản viết", k:"Tái tạo – không sáng tạo|Trước: đọc/nghe", s:"Khác với làm văn nói theo đề tài (tự tạo ý), kể chuyện là <b>tái tạo hệ thống ý tưởng</b> và vận dụng lại ngôn từ của truyện.", d:"<ul><li>Trước khi kể: đọc/nghe để hiểu truyện, nắm hệ thống ý, ghi nhớ ngôn từ.</li><li>Khi kể: phối hợp ngôn từ truyện với vốn ngôn ngữ riêng để thuật lại.</li><li>Ảnh hưởng: văn nói của HS mang đậm tính <b>khẩu ngữ, tự nhiên</b> → nâng cao trình độ ngôn ngữ nói, đưa văn nói gần văn viết.</li></ul>"},
+    {t:"(4) Sử dụng Tiếng Việt đơn thoại", k:"Giải thuyết|Thuyết trình|Một người nói", s:"Giao tiếp ngôn ngữ gồm 3 loại: đàm thoại – giải thuyết – giao tiếp quần chúng. Kể chuyện thuộc <b>giải thuyết (đơn thoại)</b>: một người nói, cả lớp nghe về một chủ đề.", d:"<p>Hình thức đơn thoại của kể chuyện mang đặc điểm của <b>thuyết trình</b>; các phát ngôn hội thoại chỉ là lặp lại lời thoại trong văn bản.</p>"},
+    {t:"(5) Chuyển hóa nghĩa thành ý", k:"Khách quan → chủ quan|Tính khả biến", s:"HS cố gắng chuyển cấu trúc <b>ý nghĩa</b> của văn bản (khách quan, bất biến tương đối) thành <b>hệ thống ý tưởng</b> trong đầu (chủ quan, khả biến theo trình độ, quan tâm, sở trường, tình cảm).", d:"<p>“Ý” đến lúc bộc lộ ra ngoài thành lời kể.</p>"}
+   ]},
+  {t:"3.1.2. Cơ chế của hoạt động kể chuyện", k:"GĐ1: nắm ý – nhớ ý|GĐ2: diễn ý",
+   s:"Hai giai đoạn: <b>① Nắm ý – nhớ ý</b> (tri giác ngôn ngữ + liên tưởng, tưởng tượng) → <b>② Diễn ý</b> (chọn hướng kể + tạo lời kể).",
+   d:"<p>Càng nắm rõ “ngôn cảnh bên trong” của truyện → càng kể mạch lạc, sáng tạo; nếu chưa nắm ý → kể lắp bắp, thuật lại nguyên văn.</p>",
+   q:"❓ Phân tích hai giai đoạn của cơ chế hoạt động kể chuyện.", c:[
+    {t:"GĐ1: Nắm ý & nhớ ý", k:"Hứng thú|Trí giác|Tưởng tượng|Liên tưởng|Ghi nhớ có ý nghĩa",
+     s:"Bắt đầu từ <b>tâm thể</b>: HS thấy truyện có ý nghĩa với cuộc sống của mình → sinh <b>hứng thú</b> → có nhu cầu tìm hiểu → bắt đầu đọc/nghe.",
+     d:"<p><b>3 hoạt động tâm lí:</b></p><ul><li><b>Trí giác ngôn ngữ</b> → nắm <i>nghĩa hiển ngôn</i> (ngữ âm, cú pháp, ngữ nghĩa; liên kết từ – câu – đoạn).</li><li><b>Liên tưởng + tưởng tượng</b> → nắm <i>nghĩa hàm ngôn</i> (ý của truyện). Tưởng tượng = tách khỏi chi tiết riêng, phối hợp lại để dựng hình sống động; độ nhạy cảm càng cao, khả năng chuyển chú ý càng lớn → sức tưởng tượng càng phong phú.</li><li><b>Ghi nhớ có ý nghĩa:</b> liên tưởng giúp củng sâu lớp biểu tượng, nhận ra thông điệp ẩn ngầm.</li></ul><p><b>Kĩ năng rèn:</b> tri giác từ <i>tổng thể → bộ phận riêng lẻ → quay về tổng thể</i> (mức khái quát hơn); tìm quan hệ giữa từ ngữ then chốt, chi tiết quan trọng, trình tự thời gian – không gian, nhân quả, chung – riêng. Khi ấy <b>logic của chuyện thành logic ý tưởng</b> → làm nền cho diễn ý.</p>",
+     q:"❓ Phân tích vai trò của trí giác, tưởng tượng và liên tưởng trong giai đoạn nắm ý – nhớ ý."},
+    {t:"GĐ2: Diễn ý", k:"Chọn hướng kể|Tạo lời kể|Trục dọc & trục ngang",
+     s:"HS bộc lộ ra lời nói những ý tưởng đã có. Gồm 2 hành động: <b>chọn hướng kể</b> (ý thức ngôn cảnh) và <b>tạo lời kể</b>.",
+     d:"<p><b>(1) Chọn hướng kể</b> – ý thức <i>ngôn cảnh</i>:</p><ul><li><b>Ngôn cảnh bên trong:</b> tổng thể mối liên hệ chi tiết – sự kiện theo chuỗi thời gian, hoàn cảnh, không gian. Nắm rõ → kể mạch lạc.</li><li><b>Ngôn cảnh bên ngoài:</b> môi trường xã hội, vai trò, vị trí, nghi thức lời nói. ⚠️ HS gặp <b>2 tương quan chênh lệch</b>: ngang hàng với bạn ↔ lớn tuổi, có quyền lực hơn của GV.</li><li><b>Giải pháp sư phạm:</b> khuyến khích HS hướng về <b>bạn cùng học</b>, GV hòa vào lớp như một thành viên → giữ trạng thái giao tiếp tự nhiên (nhất là lời dẫn, lời kết, nhận xét đan xen).</li></ul><p><b>(2) Tạo lời kể</b> – diễn ra theo 2 trục:</p><ul><li><b>Trục dọc:</b> diễn biến theo chuỗi sự kiện (từ chỉ thời gian, trật tự: trước hết, rời thì, sau đó…); HS thay từ khó bằng từ thông dụng, thay từ gần/trái nghĩa, đổi cấu trúc câu, biến đổi trật tự chi tiết, bỏ/bớt chi tiết.</li><li><b>Trục ngang:</b> bổ sung nhận xét, cảm xúc, suy luận. Dùng ngữ điệu; nói lặp, nói đảo, cảm thán; từ tình thái (khẳng định, phủ định, giá thiết, điều kiện); yếu tố phi ngôn ngữ (nét mặt, cử chỉ, điệu bộ); từ ngữ sáng tạo vượt ngoài truyện.</li></ul>",
+     q:"❓ Phân biệt trục dọc và trục ngang trong hành động tạo lời kể; nêu giải pháp sư phạm cho chênh lệch giao tiếp."}
+   ]},
+  {t:"3.1.3. Kể chuyện & phát triển nhân cách", k:"4 ý nghĩa|Nhu cầu tinh thần|Cảm xúc thẩm mĩ|Văn nói",
+   s:"4 ý nghĩa: đáp ứng nhu cầu nghe/đọc · hình thành nhân cách – cảm xúc thẩm mĩ · tích lũy vốn văn học – vốn sống · rèn kĩ năng nói (văn nói gần phong cách văn viết).",
+   d:"<p>Mỗi tác phẩm là một thông điệp đề cao nhân cách tốt đẹp, phê phán cái huỷ hoại thế giới con người.</p>",
+   q:"❓ Phân tích vai trò của kể chuyện đối với sự phát triển nhân cách của học sinh tiểu học.", c:[
+    {t:"(1) Đáp ứng nhu cầu nghe/đọc", k:"Nhu cầu tinh thần|Tạo hứng thú", s:"Nghe/đọc rồi được kể lại, trao đổi, nhận xét là nhu cầu tinh thần quan trọng → tạo hứng thú học tập và rèn luyện tiếng Việt.", d:"<p>Truyện văn chương là công cụ đáp ứng nhu cầu này.</p>"},
+    {t:"(2) Hình thành nhân cách – thẩm mĩ", k:"Thông điệp|Đạo đức", s:"Sức mạnh riêng trong khơi dậy cảm xúc thẩm mĩ, hình thành nhân cách, giáo dục đạo đức cho HS.", d:"<p>Thông điệp nhà văn gửi người đọc liên quan đến đời sống nội tâm – tinh thần.</p>"},
+    {t:"(3) Tích lũy vốn văn học – vốn sống", k:"Hiện thực|Kinh nghiệm sống", s:"Cách các nhân vật sống, suy nghĩ, xúc cảm, giải quyết mâu thuẫn cung cấp nguồn tư liệu phong phú về kinh nghiệm sống.", d:"<p>Thông qua đọc/nghe chuyện, vốn sống được mở rộng và được vận dụng.</p>"},
+    {t:"(4) Rèn kĩ năng nói", k:"Có tổ chức|Chọn lọc|Gần văn viết", s:"Truyện có cốt truyện (hệ thống tình tiết) → rèn nói <b>có tổ chức về nội dung, có chọn lọc về ngôn ngữ</b>.", d:"<p>Ngôn ngữ văn chương trau chuốt, gợi hình, gợi cảm → cung cấp ý tưởng và ngôn từ theo phong cách viết cho HS rèn văn nói.</p>"}
+   ]}
+  ]},
+  {t:"3.2. Chương trình dạy kể chuyện", k:"Lớp 1: 16 tiết/kì|Lớp 2–3|Lớp 4–5: SV thuyết trình",
+   s:"<b>Mục tiêu:</b> phát triển nói – nghe · củng cố, mở rộng, tích cực hóa vốn từ ngữ, phát huy tư duy hình tượng và logic · bồi dưỡng tình cảm, nhân cách, hứng thú đọc kể chuyện.",
+   d:"<p><b>Lớp 1 (SGK Kết nối tri thức):</b> HK1 – 18 tuần, 16 bài (16 tiết), bài Kể chuyện dạy chung với bài ôn tập · HK2 – 17 tuần, 16 bài, tuần 18 & 35 ôn tập cuối kì (bài Kể chuyện dạy riêng).</p>",
+   q:"❓ Nêu mục tiêu và nhiệm vụ của dạy học kể chuyện ở tiểu học.", c:[
+    {t:"3.2.1. Chương trình, nội dung và cấu trúc bài học kể chuyện", k:"Lớp 1: 2 dạng bài|Lớp 2–5: SV tự làm", s:"Lớp 1 có 2 dạng bài; nội dung lớp 2–5 do SV thống kê theo mục lục SGK.",
+     d:"<p><b>Dạng 1:</b> tên bài · tranh minh họa có đánh số thứ tự · gợi ý dưới mỗi tranh.</p><p><b>Dạng 2:</b> tên bài và yêu cầu · tranh minh họa đánh số thứ tự · từ gợi ý (…).</p><p class='note'>📌 Chương trình lớp 2, 3, 4, 5: SV tìm hiểu và thuyết trình trên lớp.</p>"}
+   ]},
+  {t:"3.3. Phương pháp tổ chức dạy học kể chuyện", k:"Hiểu chuyện|Kể chuyện|Quy trình",
+   s:"Các biện pháp rèn kĩ năng hiểu chuyện và kể chuyện; quy trình lên lớp một bài kể chuyện.",
+   c:[
+  {t:"3.3.1. Biện pháp rèn kĩ năng HIỂU chuyện", k:"10 biện pháp|6 kiểu câu hỏi|SGK tích cực",
+   s:"10 biện pháp giúp HS hiểu nội dung truyện: hệ thống câu hỏi → SGK → dàn ý/cốt chuyện → tóm ý → tranh ảnh → mảng kể chuyện → sơ đồ trình tự → bản đồ chuyện → sơ đồ xã hội học → kĩ thuật nghe–ghi nhớ.",
+   d:"<p>💡 Logic nhận thức khi tìm hiểu truyện: <b>tổng quát → chi tiết + mối liên hệ → tổng hợp và suy luận ý nghĩa</b>.</p>",
+   q:"❓ Phân tích các biện pháp rèn kĩ năng hiểu chuyện cho học sinh; cho ví dụ minh họa.", c:[
+    {t:"(1) Hệ thống câu hỏi", k:"6 kiểu câu hỏi|Không lạm dụng", s:"Câu hỏi kích thích suy nghĩ, là biện pháp quan trọng nhất — nhưng không được lạm dụng câu hỏi khai thác sự kiện – chi tiết.",
+     d:"<p><b>⚠️ Cẩn thận:</b> hiểu truyện ≠ nắm được tất cả sự kiện; trí nhớ ngắn hạn có giới hạn, ghi nhớ có ý nghĩa chỉ xảy ra sau khi <b>đã hiểu</b>.</p><p><b>6 kiểu câu hỏi trong một tiết kể chuyện:</b></p><ol><li><b>Khơi gợi thảo luận:</b> điều gì em thích / không thích / khó hiểu?</li><li><b>Hướng dẫn hiểu truyện:</b> tìm sự kiện – chi tiết · đoán trước chi tiết kế tiếp · phỏng đoán suy luận cảm xúc nhân vật · liên hệ bản thân. <i>(VD Tấm Cám: “Bụt là ai, ông có thể đến từ đâu?”)</i></li><li><b>Liên hệ tác phẩm khác:</b> nhân vật này nhắc em nhớ nhân vật nào?</li><li><b>Đánh giá:</b> mẹ con Cám thế nào vào cuối chuyện?</li><li><b>Giải thích thắc mắc / hiểu lầm</b> của HS (không dự kiến trước).</li></ol>"},
+    {t:"(2) Sử dụng SGK tích cực", k:"Văn bản chuyện|Hình vẽ minh họa", s:"SGK vừa là tài liệu giảng dạy vừa là phương tiện tổ chức hoạt động học tập — khai thác 2 công cụ: văn bản chuyện và tranh minh họa.",
+     d:"<p><b>Cách khai thác văn bản chuyện:</b> đọc/nghe lướt nắm ý tổng quát → tìm chi tiết quan trọng → nắm – ghi ý chính đoạn → nêu trình tự diễn biến sự kiện chính → trả lời theo hệ thống câu hỏi gợi ý.</p>"},
+    {t:"(3) Lập dàn ý – nắm cốt chuyện", k:"Trật tự sự kiện|Mối liên hệ giữa ý", s:"Giúp HS nắm trật tự các sự kiện quan trọng và mối liên hệ giữa các ý; rèn nhận ra từ ngữ khoả thể hiện ý quan trọng, trừu xuất yếu tố không quan trọng.",
+     d:"<p><b>4 hoạt động gợi ý:</b></p><ul><li>GV đưa ý chính các đoạn → HS chi tiết hóa bằng cách gạch dưới từ liên quan → hình thành dàn ý → tóm ý.</li><li>GV ghi ý chính lên thẻ → HS ghép thẻ với đoạn → chi tiết hóa.</li><li>HS sắp xếp ý chính bị xáo trộn theo diễn tiến chuyện.</li><li>HS tìm chi tiết → suy ra ý chính → hình thành cốt chuyện; giải thích chi tiết quan trọng.</li></ul>"},
+    {t:"(4) Rèn tóm ý chuyện", k:"Đoạn điền từ|Cái thang|Trả lời câu hỏi", s:"3 hình thức: tóm ý dưới dạng <b>đoạn điền từ</b> · dạng <b>cái thang</b> · dựa vào <b>trả lời câu hỏi</b> rồi liên kết thành đoạn.",
+     d:"<ul><li><i>Đoạn điền từ:</i> GV viết đoạn tóm tắt, bỏ từ (từ quan trọng) → HS điền.</li><li><i>Cái thang:</i> mỗi câu một dòng, bỏ một phần cuối dòng → HS hoàn thành (phải đoán được).</li><li>Sau quen: trả lời câu hỏi → ghi câu trả lời → thành dàn ý → liên kết thành đoạn.</li></ul><p>⚠️ Ở lớp đầu cấp: cần <b>kỉ cương giới thiệu từ vựng</b> — viết từ lên bảng, cho HS lặp lại nhiều lần.</p>"},
+    {t:"(5) Sử dụng tranh ảnh, phim ảnh", k:"11 thủ thuật|Động não", s:"Đừng chỉ dùng tranh để giới thiệu tên chuyện (hướng về người dạy) — hãy dùng để buộc HS <b>suy nghĩ, tìm tòi, tạo sản phẩm</b>.",
+     d:"<p><b>11 thủ thuật (dùng kết hợp 2–3 mỗi tiết):</b> nhìn tranh + tựa đoán nội dung · nhìn tranh ghi chi tiết lên bảng làm việc · xáo trộn tranh – xếp lại trình tự · chọn tranh thể hiện nội dung chính · HS nhìn tranh đặt câu hỏi cho bạn · che tranh, mở dần để đoán · thêm chi tiết lạ để HS phát hiện · xóa/che chi tiết quan trọng để tìm · ghép tranh với ý chính/sự kiện/nơi chốn (thẻ từ) · 2 bộ tranh đúng – sai để so sánh · ghép hình thành chuỗi sự kiện + ghi cụm từ.</p>"},
+    {t:"(6) Sử dụng mảng kể chuyện", k:"Vẽ nhân vật|Đường quan hệ", s:"Vẽ nhân vật cách điệu → tìm hành động của từng nhân vật → vẽ đường thể hiện mối quan hệ → tìm từ thể hiện ý nghĩa của người kể về mối quan hệ ấy.",
+     d:"<p>Đọc chuyện, gạch dưới cụm từ chủ chốt chỉ hành động, viết quanh hình nhân vật.</p>"},
+    {t:"(7) Sơ đồ trình tự + câu hỏi", k:"Vòng tròn sự kiện|Trình tự đúng", s:"GV đặt câu hỏi “điều gì xảy ra trước tiên?” → vẽ vòng tròn, viết sự kiện HS kể ra → lặp đến khi đủ → kiểm tra trình tự → HS kể lại theo sơ đồ.",
+     d:"<p><i>Ví dụ: truyện “Đi tìm bạn”.</i></p>"},
+    {t:"(8) Bản đồ chuyện", k:"3 bước|Nơi chốn – nhân vật – hành động", s:"4 bước: liệt kê nơi chốn → xác định nhân vật, đặt vào nơi chốn thích hợp → mỗi nhân vật đã làm gì ở từng nơi → chuyển thành bản đồ.",
+     d:"<p>Bản đồ chuyện ban đầu dành cho <b>tác giả</b> (tạo lập) nhưng rất giá trị với người <b>tái tạo</b> — vì muốn vẽ, HS buộc phải đọc lại chuyện thật kĩ.</p><p>Ghi nhớ dạng <b>bảng: Nhân vật – Nơi chốn – Hành động</b> (VD truyện “Người mẹ”).</p><p><b>Bài tập tăng dần:</b> ① GV đã liệt kê chi tiết → HS vẽ bản đồ · ② GV đưa tranh → HS vẽ · ③ HS tự đọc & tự vẽ.</p>"},
+    {t:"(9) Sơ đồ xã hội học", k:"Nhân vật chính giữa|Mũi tên – mối quan hệ|Không làm sẵn", s:"Giúp HS suy nghĩ về quan hệ giữa các nhân vật, cảm nhận của nhân vật về nhau → từ đó phán đoán, nhận xét.",
+     d:"<p><b>Quy cách:</b> đặt nhân vật chính ở giữa · khoảng cách phản ánh quan hệ tâm lí – xã hội · kích thước khung theo tầm quan trọng · mũi tên + nhãn ghi nội dung quan hệ · quan hệ chính hàng đậm, quan hệ phụ hàng nhạt · chính diện qua một bên, phản diện qua bên kia.</p><p>🎯 <b>Quan trọng:</b> <i>“Tuyệt đối GV không nên làm sẵn sơ đồ rồi yêu cầu HS xem và học. Giá trị nằm ở chỗ sơ đồ phải do chính người học tạo ra.”</i></p><p>HS lớp đầu cấp: dùng <b>hình ảnh + tên chữ</b>, cho dùng thẻ di chuyển rồi dán lại.</p>",
+     q:"❓ Vì sao GV không nên cung cấp sẵn sơ đồ xã hội học cho học sinh?"},
+    {t:"(10) Kĩ thuật nghe – ghi nhớ", k:"Câu hỏi theo đoạn|Dàn ý – sơ đồ – bán đồ", s:"Nhóm kĩ thuật rèn nghe hiểu – ghi nhớ nội dung truyện bằng câu hỏi và bằng hình thức trình bày.",
+     d:"<p><b>(a) Dùng hệ thống câu hỏi:</b> GV ra câu hỏi theo đoạn, HS nghe và ghi vắn tắt câu trả lời · HS nghe rồi tự đặt câu hỏi (GV ghi tên nhân vật, địa điểm làm điểm tựa).</p><p><b>(b) Dàn ý, sơ đồ, bản đồ:</b> GV đưa ý chính → HS nghe, chi tiết hóa · HS nghe ghi ý chính từng đoạn rồi chi tiết hóa → lập dàn ý/cốt truyện · GV cho <b>khung bán đồ</b> thiếu → HS nghe điền · GV cho sơ đồ → HS chi tiết hóa · cho đoạn tóm ý có chỗ trống → HS nghe điền.</p>"}
+   ]},
+  {t:"3.3.2. Biện pháp rèn kĩ năng KỂ chuyện", k:"2 hướng tổ chức|Kể theo cấu tạo|Kể theo sáng tạo",
+   s:"Kể lại chuyện là mục tiêu <b>quan trọng nhất</b> của tiết học. Tổ chức theo 2 hướng: theo cấp độ cấu tạo – bố cục văn bản, và theo mức độ sáng tạo.",
+   d:"<p>Điều kiện tiên quyết: HS phải <b>chủ động, hào hứng tìm hiểu chuyện</b> trước đã.</p>",
+   q:"❓ Phân tích hai hướng tổ chức hoạt động kể lại chuyện và các biện pháp kích thích sự sáng tạo.", c:[
+    {t:"Theo cấp độ cấu tạo, bố cục", k:"Kể đoạn|Kể cả bài|Tóm ý = cốt chuyện", s:"3 mức: kể <b>đoạn</b> · kể <b>cả bài</b> · kể <b>lại diễn biến chính</b> (= tóm ý = cốt chuyện).", d:"<p>Đi từ khó → dễ hoặc từ dễ → khó tùy mục tiêu tiết học.</p>"},
+    {t:"Theo mức độ sáng tạo", k:"Nguyên văn|Lời của mình|Theo vai|Sắm vai", s:"4 mức tăng dần: kể nguyên văn (độc thoại) → lời của mình (độc thoại) → theo vai (độc thoại) → <b>sắm vai (đối thoại)</b>.", d:"<p>Sắp vai là mức sáng tạo cao nhất vì chuyển từ đơn thoại sang đối thoại.</p>"},
+    {t:"Yêu cầu thể hiện mức độ sáng tạo", k:"Không thêm biến cố chính|Ngữ điệu|Thay từ ngữ", s:"6 yêu cầu khi kể sáng tạo.", d:"<ul><li>Không cần thêm/bớt sự kiện, biến cố chính.</li><li>Giọng kể tự nhiên, thâm nhập vào vai, dùng ngữ điệu và yếu tố phi ngôn ngữ.</li><li>Thêm lời nhận xét, giải thích chi tiết/hành động/câu nói của nhân vật.</li><li>Thay từ ngữ bằng đồng nghĩa, gần nghĩa, trái nghĩa.</li><li>Thay đổi ngôi vai kể → thay cách xưng hô, dẫn vào chuyện, sắp xếp chi tiết, thái độ nhân vật.</li><li>Sắp xếp lại trình tự một số chi tiết theo hệ thống của mình.</li></ul>"},
+    {t:"Biện pháp kích thích kể sáng tạo", k:"13 biện pháp|Tình huống|Kết thúc khác", s:"13 biện pháp gợi mở, từ thấp đến cao.",
+     d:"<p>Kể theo tranh (có/không gợi ý) · kể theo tóm ý/dàn ý · bảng gợi nhớ từ khóa – nhân vật – địa điểm · kể theo sơ đồ/bản đồ · <b>sắm vai (hoạt cảnh, kịch hóa)</b> · đưa tình huống trong chuyện cho HS nói lại · kể theo một vai · nhận xét, nêu thái độ, suy luận qua câu hỏi mở · nêu thái độ, lời giải thích về tình tiết · đưa trình tự khác · <b>đưa kết thúc khác + nêu lí do</b> · bài tập biến đổi từ ngữ không làm đổi nghĩa.</p>",
+     q:"❓ Cho ví dụ về các biện pháp hướng dẫn học sinh kể sáng tạo."}
+   ]},
+  {t:"3.3.3. Quy trình lên lớp một bài kể chuyện", k:"Lớp 1|Lớp 2–3|Lớp 4–5",
+   s:"Quy trình theo chương trình 2018, phân theo khối lớp — đi từ <b>nghe</b> → <b>kể từng đoạn</b> → <b>kể toàn bộ</b> → <b>nhận xét</b>.",
+   d:"<p>Ba hình thức tổ chức tiết Kể chuyện:</p><ul><li>GV kể – HS nghe rồi tập kể lại.</li><li>HS tự kể lại truyện đã nghe/đọc ngoài giờ kể chuyện (HS chủ động).</li><li>HS kể chuyện mình chứng kiến/tham gia (phù hợp chủ điểm tuần).</li></ul>",
+   q:"❓ Trình bày quy trình tổ chức một tiết Kể chuyện ở lớp 1 và lớp 2, 3.", c:[
+    {t:"Lớp 1", k:"Đọc tên chuyện|Phán đoán qua tranh|Kể mẫu 2 lượt|Nhóm nhỏ → cả lớp",
+     s:"HS đánh vần, đọc trơn tên chuyện → phán đoán qua tranh → nghe GV kể mẫu lần 1 → kể theo đoạn lần 2 → kể nhóm nhỏ → kể trước lớp → nhận xét.",
+     d:"<p><b>Câu hỏi gợi ý:</b> “Hình vẽ có những ai/con gì/cái gì?” · “Ai/con gì/cái gì xuất hiện nhiều nhất?” · “Câu chuyện diễn ra ở những nơi nào?” · “Có những chuyện gì xảy ra?”</p><p>Nhắc HS dùng <b>từ ngữ chỉ thời gian</b>, dùng ánh mắt, cử chỉ khi kể và khi ngồi nghe; âm lượng nhỏ trong nhóm, đủ nghe khi trước lớp. Nhận xét qua biểu tượng cảm xúc / “thích nhân vật nào nhất và vì sao”.</p>"},
+    {t:"Lớp 2 & 3", k:"3 chặng|Nghe 2 lần|Kể đoạn → toàn bộ",
+     s:"<b>(1) Nghe GV kể</b> → <b>(2) Kể từng đoạn</b> → <b>(3) Kể toàn bộ</b>, xen nhận xét sau mỗi chặng.",
+     d:"<p><b>(1) Nghe:</b> quan sát tranh, đọc tên chuyện, phán đoán → nghe lần 1 (có thể dùng ghi âm) để kiểm tra phán đoán → trao đổi phán đoán → nghe lần 2 kết hợp quan sát tranh theo trình tự.</p><p><b>(2) Kể từng đoạn:</b> quan sát tranh/từ gợi ý kể trước lớp · kể trong nhóm nhỏ (dùng ánh mắt, cử chỉ, phân biệt giọng nhân vật) · nhóm kể nối tiếp · nghe bạn và GV nhận xét.</p><p><b>(3) Kể toàn bộ:</b> kể trong nhóm đôi → một vài HS kể trước lớp → nhận xét → nói về nhân vật em thích và giải thích lí do.</p>"},
+    {t:"Lớp 4 & 5", k:"SV thuyết trình", s:"Nội dung do SV tìm hiểu và thuyết trình trên lớp.", d:"<p class='note'>📌 Phần này để SV tự chuẩn bị theo Chương trình GDPT 2018 (kể chuyện – đọc hiểu lớp 4, 5).</p>"}
+   ]}
+  ]},
+  {t:"HƯỚNG DẪN TỰ HỌC – Chương 3", k:"5 câu hỏi", s:"Toàn bộ chương 3: khái niệm – cơ chế – chương trình – biện pháp hiểu chuyện – biện pháp kể chuyện – thiết kế bài dạy.",
+   d:"<ol><li>Trình bày khái niệm về kể chuyện.</li><li>Phân tích cơ chế của hoạt động kể chuyện.</li><li>Trình bày chương trình, nội dung, cấu trúc bài học kể chuyện lớp 1–5. Phân tích các biện pháp rèn kĩ năng hiểu chuyện. Cho VD minh họa.</li><li>Phân tích các biện pháp rèn kĩ năng kể chuyện cho HS.</li><li>Thiết kế kế hoạch bài dạy kể chuyện lớp 1–5, trình bày kế hoạch và thực hành dạy trên lớp.</li></ol>"}
+ ]
+});
+CH.push({
+ no:"CHƯƠNG 4", emoji:"🧩", title:"DẠY HỌC LUYỆN TỪ VÀ CÂU", color:"#3aa9f9",
+ k:"Làm giàu vốn từ|Hệ thống hóa|Tích cực hóa|5 nguyên tắc",
+ s:"Luyện từ và câu đi qua <b>4 chặng</b>: <b>khám phá nghĩa → mở rộng → hệ thống hóa → sử dụng</b>. Song song đó là ngữ pháp sơ giản (từ và câu) và 5 nguyên tắc dạy học.",
+ d:"<p>Quy luật: <b>từ cụ thể (nghĩa) → hệ thống (mối quan hệ) → thực hành (dùng)</b>.</p><p>Đặc điểm chương trình: <b>nặng về thực hành</b>, chủ trọng hệ thống quy tắc; mức lí thuyết rất sơ giản — lớp 2–3 mới chỉ nêu thuật ngữ, lớp 4–5 bước đầu hình thành khái niệm.</p>",
+ q:"❓ Trình bày mục tiêu, nhiệm vụ và tính chất của dạy học Luyện từ và câu ở tiểu học.",
+ c:[
+  {t:"4.1. Những vấn đề chung về dạy học từ ngữ", k:"Khám phá nghĩa|Mở rộng|Hệ thống hóa|Sử dụng",
+   s:"Bốn chặng làm giàu vốn từ: khám phá nghĩa → mở rộng → hệ thống hóa → sử dụng (tích cực hóa).",
+   c:[
+  {t:"4.1.1. Biện pháp giúp HS KHÁM PHÁ nghĩa của từ", k:"Truyền thống|Lấy HS làm trung tâm|3 chiến lược tự học",
+   s:"<b>Truyền thống:</b> khai thác thị giác (hình ảnh, cử chỉ) + khai thác ngôn từ (câu hỏi, tình huống, đồng nghĩa, trái nghĩa, thang mức độ, ví dụ kiểu loại). <b>Lấy HS làm trung tâm:</b> hỏi người khác · dùng từ điển · đoán nghĩa qua ngữ cảnh.",
+   d:"<p>3 chiến lược phát triển tự học trong học từ vựng (Redman): <b>hỏi người khác – dùng từ điển – đoán nghĩa từ ngữ cảnh</b>.</p>",
+   q:"❓ Phân biệt phương pháp dạy từ truyền thống và phương pháp theo hướng lấy học sinh làm trung tâm.", c:[
+    {t:"PP truyền thống (1): Khai thác thị giác", k:"Hình ảnh|Vật thật|Cử chỉ",
+     s:"Thẻ từ, ảnh chụp, hình vẽ, vật thật, sơ đồ, biểu đồ — đặc biệt hữu ích với từ thuộc chủ đề cụ thể (đồ dùng học tập, đồ chơi, muông thú, danh lam thắng cảnh, thể thao…).",
+     d:"<p>Cũng dùng <b>điệu bộ, cử chỉ</b> — ví dụ minh họa từ “mô phỏng” bằng bảng đen và cử chỉ.</p><p><i>Ví dụ chủ đề Thể thao:</i> leo núi, bóng rổ, bóng đá, cầu lông, ghi bàn, vận động viên… → cơ sở cho hội thoại có hướng dẫn theo cặp/nhóm.</p>"},
+    {t:"PP truyền thống (2): Khai thác ngôn từ", k:"Câu hỏi|Tình huống|Đồng nghĩa|Trái nghĩa|Thang mức độ|Kiểu loại",
+     s:"6 kĩ thuật: hệ thống câu hỏi nhỏ · tình huống minh họa · đồng nghĩa hoặc định nghĩa · từ trái nghĩa – tương phản · thang mức độ · ví dụ của một kiểu loại.",
+     d:"<p><b>Tình huống minh họa:</b> dùng nhiều ngữ cảnh để kiểm tra HS đã nắm nghĩa chưa.<br><i>VD từ “tưởng tượng”:</i> “Trong một giấc mơ, em nghe chiếc bàn học bị em làm bần tâm sự về cuộc đời nó…” → HS phải “tưởng tượng”.</p><p><b>Đồng nghĩa (lớp 1–3)</b>: tránh giảng dài — lớp 4–5 làm rõ khác biệt phong cách (VD “chết” ↔ “hy sinh”).<br>⚠️ <b>Định nghĩa chưa đủ</b>: từ “khởi động” = “bắt đầu hoạt động” → HS sẽ hiểu sai “Chúng tôi khởi động đi xem phim”.</p><p><b>Trái nghĩa:</b> “tươi” – rau tươi ↔ héo; cá tươi ↔ ươn; bánh mì tươi ↔ nguội/cũ; trà tươi ↔ trà khô → ngữ cảnh quyết định.</p><p><b>Thang mức độ:</b> khá – vừa – trung bình – yếu – kém – dở – tốt – giỏi – xuất sắc → cho HS xếp lại trật tự.</p><p><b>Ví dụ kiểu loại:</b> xe hơi, tàu thủy, tàu điện, xe máy, xe đạp, máy bay → phương tiện giao thông.</p>",
+     q:"❓ Nêu 6 kĩ thuật khai thác ngôn từ khi dạy nghĩa từ mới; vì sao định nghĩa chưa đủ?"},
+    {t:"Lấy HS làm trung tâm", k:"Hỏi người khác|Từ điển|Ngữ cảnh",
+     s:"3 chiến lược giúp HS tự học: <b>hỏi người khác · sử dụng từ điển · đoán nghĩa thông qua ngữ cảnh</b>.",
+     d:"<p><b>Hỏi người khác — 3 kĩ thuật:</b></p><ol><li>Hỏi trực tiếp (GV hoặc bạn).</li><li>Hỏi bằng cách tạo tình huống/ngữ cảnh đủ rõ để người nghe đưa ra đúng từ cần. <i>VD: “Nam vẩy bẩn mực lên tường… im lặng giả vờ đã thấy…” → không trung thực / ném đá giấu tay / gian dối.</i></li><li>Dùng mẫu câu hỏi định sẵn: <i>Nó là nơi mà bạn… / Nó là khi bạn… / Nó là vật/điều/con… / Nó trái ngược với… / Lúc bạn cảm thấy…</i></li></ol><p><b>Từ điển:</b> cách nắm nghĩa độc lập nhất khi không có GV/bạn để hỏi → cần chọn từ điển tốt, cảnh báo cách giải nghĩa chung chung, tối nghĩa; sau tra nên đưa <b>ngữ cảnh sử dụng</b>.</p><p><b>Đoán nghĩa qua ngữ cảnh:</b> không yêu cầu đoán khi ngữ cảnh chưa đủ.</p>",
+     q:"❓ Phân tích 3 chiến lược tự học từ vựng và điều kiện áp dụng."}
+   ]},
+  {t:"4.1.2. Mở rộng vốn từ", k:"5 quan hệ ý nghĩa|Redman & Gairns 2000",
+   s:"Để hiểu từ đầy đủ, HS cần biết không chỉ nội dung ý nghĩa mà còn <b>ranh giới</b> tách từ đó với các từ liên quan — thông qua 5 quan hệ.",
+   d:"<p>Nhóm từ ngữ/ý theo hướng đồng nghĩa, gần nghĩa, trái nghĩa… mang lại <b>sự mạch lạc</b> cho bài học; chức năng cuối cùng là giúp HS <b>suy diễn về từ chưa biết</b>.</p>",
+   q:"❓ Trình bày các quan hệ ý nghĩa giữa các từ và ứng dụng vào phát triển vốn từ cho học sinh.", c:[
+    {t:"(1) Gần nghĩa – đồng nghĩa – phản nghĩa", k:"Học trong mối quan hệ", s:"Nghĩa một từ được hiểu và học trong mối liên hệ với các từ khác: gần nghĩa, đồng nghĩa, phản nghĩa.", d:"<p>Công cụ tường minh hóa: phương tiện nghe nhìn, <b>sơ đồ mạng, sơ đồ cây</b>.</p>"},
+    {t:"(2) Quan hệ nhân quả / giải thích", k:"Manh mối suy luận", s:"Các mục từ trong câu có quan hệ nguyên nhân – kết quả, cung cấp manh mối khi cần đoán nghĩa từ lạ.", d:"<p><i>VD:</i> “Nam thực sự băn khoăn về cách học toán của mình. Bạn ấy không biết học cách nào để giải toán nhanh và đúng hơn.”</p>"},
+    {t:"(3) Toàn thể – bộ phận", k:"Khuôn mặt", s:"Các bộ phận trên khuôn mặt: trán, chân mày, mũi, mắt, miệng, cằm, cổ họng, tai.", d:"<p>Nhóm theo quan hệ bộ phận của một toàn thể.</p>"},
+    {t:"(4) Thông thường theo chủ đề", k:"Liên tưởng mở rộng|Kiến thức thế giới", s:"Các mục từ thuộc cùng một từ chủ đề — liên tưởng mở rộng dựa trên kiến thức thế giới.", d:"<p>Mở rộng từ vựng quanh một chủ đề/chủ điểm.</p>"}
+   ]},
+  {t:"4.1.3. Hệ thống hóa vốn từ", k:"8 cách nhóm",
+   s:"8 cách nhóm để HS sắp xếp vốn từ thành hệ thống — chống nhớ rời rạc.",
+   d:"<p>🎯 Đây là mục <b>hay ra bài tập phân tích</b>: “Phân tích tiêu chí chia bài tập làm giàu vốn từ thành 3 nhóm”.</p>",
+   q:"❓ Phân tích 8 cách hệ thống hóa vốn từ và cho ví dụ minh họa.", c:[
+    {t:"(1) Nhóm theo chủ đề", k:"VD: Du lịch", s:"Nhóm các mục từ theo chủ đề/điểm — cách thông thường và hữu ích nhất.", d:"<p><i>VD:</i> du lịch – thám hiểm – đọc sách – xem truyền hình – khảo sát thực địa.</p>"},
+    {t:"(2) Nhóm theo hoạt động / quá trình", k:"Khám phá thế giới", s:"Các mục từ được nhóm như là một hoạt động hoặc một quá trình.", d:"<p><i>VD:</i> chủ đề “Khám phá thế giới” (lớp 4 tập 2).</p>"},
+    {t:"(3) Kết nối thành cụm từ / câu", k:"Đồng kết nối", s:"Hai mục từ thường xuất hiện cùng nhau = <b>đồng kết nối</b> → ôn từ HS chỉ biết một phần và mở rộng kiến thức.", d:"<p><i>VD:</i> món ăn – xấu / tốt / kém.</p>"},
+    {t:"(4) Các từ giống nhau về ý nghĩa", k:"Dễ nhầm|Cần ngữ cảnh hóa", s:"VD: thông thường – bình thường – trung bình · nhìn – xem – liếc – ngỏ – dòm · thông minh – nhanh trí – sáng dạ – khôn ngoan.", d:"<p>⚠️ Kiểm soát cẩn thận, ngữ cảnh hóa thích hợp, giúp HS nhận ra <b>nét nghĩa khác biệt</b> — càng rõ ràng càng tốt.</p>"},
+    {t:"(5) Nhóm thành cặp", k:"Đồng nghĩa: khác phong cách/nét nghĩa/ngữ pháp|Trái nghĩa: 4 kiểu", s:"Pchant đồng nghĩa khác nhau về phong cách, phương ngữ, nét nghĩa hoặc ngữ pháp; cặp trái nghĩa gồm 4 hình thức.",
+     d:"<p><b>Cặp đồng nghĩa:</b> chết – hy sinh/qua đời (khác phong cách) · trẻ con – thiếu nhi/nhi đồng (khác phong cách) · gầy – mảnh mai/mảnh dẻ (khác nét nghĩa) · gầy – gầy guộc (khác ngữ pháp: “rất gầy” được, “rất gầy guộc” không).</p><p><b>Cặp trái nghĩa (4 kiểu):</b></p><ul><li><b>Bổ sung:</b> nam/nữ, giận/bình tĩnh — không xếp hạng được, áp dụng cái này thì cái kia không.</li><li><b>Đối nghịch:</b> bác sĩ/bệnh nhân — diễn giải được cho nhau, quan hệ hỗ tương.</li><li><b>Đa loại:</b> tập hợp hệ thống nghĩa nhỏ — hệ thống <i>mở</i> (xe hơi, xe tải…; hoa cúc, hoa hồng…) và <i>đóng</i> (xuân – hạ – thu – đông; tháng 1–12).</li><li><b>Có thể xếp hạng:</b> lớn/nhỏ, cao/thấp, dài/ngắn, rộng/hẹp — mang tính tương đối (nhà Mai lớn so với nhà cũ nhưng nhỏ so với nhà khác).</li></ul>",
+     q:"❓ Phân biệt 4 hình thức trái nghĩa với ví dụ."},
+    {t:"(6) Cùng ý nghĩa, khác mức độ", k:"Thang mức|Tuổi tác|Sức khỏe", s:"Các từ cùng ý nghĩa nhưng nằm trên các thang mức độ khác nhau.",
+     d:"<ul><li>Tuổi tác: trẻ con – thiếu niên – thanh niên – người lớn.</li><li>Sức khỏe: khỏe mạnh – bình thường – yếu ớt – còi cọc.</li><li>Tần suất: không bao giờ – hiếm khi – ít khi – thỉnh thoảng – thông thường – thường xuyên – luôn luôn.</li></ul>"},
+    {t:"(7) Từ kết nối", k:"Biển chỉ đường", s:"Các từ “biển chỉ đường” trong ngôn bản, có thể nhóm và xử lý như mục từ có ý nghĩa.", d:"<p>Liệt kê: thứ nhất – thứ nhì – … cuối cùng · trình tự thời gian: trước tiên/trước hết – kế đến – rồi thì – … cuối cùng.</p>"},
+    {t:"(8) Nhiều nghĩa của một từ", k:"Đa nghĩa", s:"Cùng một mục từ có nhiều nghĩa khác nhau.", d:"<p><i>VD “tự nhiên”:</i> (1) thế giới xung quanh gồm sông núi, biển cả, rừng rậm · (2) không e ngại, xảy ra không có sự sắp đặt, tính toán trước.</p>"}
+   ]},
+  {t:"4.1.4. Sử dụng từ ngữ", k:"Tích cực hóa vốn từ|4 dạng bài tập",
+   s:"Sử dụng từ là yếu tố quan trọng bậc nhất giúp tăng vốn từ <b>tích cực</b> — thông qua các dạng bài luyện tập thực hành.",
+   d:"<p><b>4 dạng bài:</b></p><ul><li>Thay từ trong đoạn văn (gần nghĩa, cùng nghĩa, trái nghĩa).</li><li>Thay các từ gạch dưới trong đoạn.</li><li>Giải nghĩa từ.</li><li>Điền tên gọi theo hình vẽ · điền từ vào chỗ trống · tạo lập câu/đoạn · nói – viết theo tình huống giao tiếp · nói – viết dựa theo nội dung tranh.</li></ul>",
+   q:"❓ Nêu các dạng bài tập giúp học sinh sử dụng từ ngữ hiệu quả."}
+  ]},
+  {t:"4.2. Dạy học ngữ pháp", k:"2 cấp độ: từ & câu|2 kĩ năng trọng tâm",
+   s:"Ngữ liệu ở <b>2 cấp độ</b>: từ (danh từ, động từ, tính từ, cụm từ, cấu tạo từ) và ngôn bản (câu, đoạn, bài). Chương trình nặng thực hành, lí thuyết rất sơ giản.",
+   d:"<p><b>Mức lí thuyết:</b> lớp 2–3: thuật ngữ ngữ pháp chỉ nêu lên với vài nhận xét, chưa hình thành khái niệm · lớp 4–5: bước đầu hình thành khái niệm (phân biệt bản chất và không bản chất).</p>",
+   q:"❓ Nêu hai kĩ năng trọng tâm cần hình thành qua bài học ngữ pháp ở tiểu học.", c:[
+    {t:"4.2.1. Ngữ liệu trong dạy học ngữ pháp", k:"Từ|Câu|Đoạn|Bài", s:"Nội dung ngữ pháp xét ở hai cấp độ: từ và câu/đoạn/bài.",
+     d:"<p>Kiến thức ngữ pháp tiểu học gồm 2 loại: <b>khái niệm</b> và <b>quy tắc</b> — chủ trọng quy tắc, mức sơ giản.</p>"},
+    {t:"4.2.2. Kĩ năng trọng tâm", k:"Nhận diện – phân tích – phân loại|Nói – viết đúng", s:"2 kĩ năng: <b>① Nhận diện, phân tích, phân loại</b> bằng cách nắm kiến thức ngữ pháp · <b>② Nói – viết thành câu đúng ngữ pháp</b> bằng cách vận dụng kiến thức ngữ pháp.",
+     d:"<p>Khi lĩnh hội có ý thức và bền vững, HS sẽ:</p><ul><li>Phát triển năng lực <b>kiểm soát cấu trúc ngôn ngữ</b> khi nói/viết (đặc biệt khi tạo ngôn bản viết) — kĩ năng trọng yếu cho năng lực sử dụng tiếng Việt văn hóa.</li><li>Hiểu tính chất phức tạp của cấu trúc (ngữ pháp cấu trúc) và quan hệ văn bản – ngữ cảnh (ngữ dụng, ngữ pháp chức năng).</li><li>Rèn óc phân tích cấu trúc hiện tượng, hình thành khả năng giải thích hiện tượng ngôn ngữ.</li></ul>"}
+   ]},
+  {t:"4.3. Chương trình & nội dung Luyện từ và câu", k:"Vị trí|Tính chất|3 nhiệm vụ",
+   s:"<b>Tính chất:</b> mở rộng – hệ thống hóa – làm phong phú vốn từ; cung cấp hiểu biết sơ giản về từ và câu; rèn kĩ năng dùng từ, đặt câu, dùng kiểu câu trong hoàn cảnh giao tiếp.",
+   d:"<p>Vai trò của từ và câu trong hệ thống ngôn ngữ quyết định tầm quan trọng của bộ phận này.</p>",
+   q:"❓ Nêu nhiệm vụ dạy học Luyện từ và câu ở tiểu học.", c:[
+    {t:"4.3.1. Nhiệm vụ", k:"Làm giàu vốn từ|Kiến thức sơ giản|Tư duy & thẩm mĩ",
+     s:"3 nhóm nhiệm vụ: làm giàu vốn từ + năng lực dùng từ đặt câu · kiến thức sơ giản về từ và câu · rèn tư duy, giáo dục thẩm mĩ.",
+     d:"<p><b>Nhóm 1 — Làm giàu vốn từ & năng lực dùng từ:</b></p><ul><li><b>Dạy nghĩa từ:</b> tính nhiều nghĩa, sự chuyển nghĩa, phát hiện từ mới, thao tác giải nghĩa.</li><li><b>Hệ thống hóa:</b> đặt từ vào hệ thống cùng chủ đề, đồng nghĩa, gần nghĩa, trái nghĩa, đồng âm, cùng cấu tạo (kĩ năng liên tưởng).</li><li><b>Tích cực hóa:</b> dùng từ trong nói năng.</li><li><b>Đặt câu:</b> dùng kiểu câu phù hợp hoàn cảnh, mục đích giao tiếp.</li></ul><p><b>Nhóm 2 — Kiến thức sơ giản:</b> cấu tạo từ, nghĩa từ, các lớp từ, từ loại · cấu tạo câu, kiểu câu, dấu câu, quy tắc dùng từ đặt câu và tạo văn bản.</p><p><b>Nhóm 3 —</b> rèn luyện tư duy và giáo dục thẩm mĩ.</p>"},
+    {t:"4.3.2. Nội dung & cấu trúc bài học", k:"Lớp 3: 2 mạch|4 dạng bài", 
+     s:"Lớp 3 gồm 2 mạch: <b>luyện từ</b> (mở rộng theo chủ đề, từ chỉ hoạt động/sự vật/trạng thái/đặc điểm, từ giống nhau, trái ngược) và <b>luyện câu</b> (kiểu câu, dấu câu, biện pháp tu từ).",
+     d:"<p><b>Cấu trúc 4 dạng bài lớp 3:</b></p><ul><li><b>Dạng 1 – Mở rộng vốn từ</b> (2 bài): ① tìm từ theo nội dung văn bản/chủ đề ② tìm từ dựa vào tranh · luyện viết câu ngắn với từ vừa tìm.</li><li><b>Dạng 2 – Các kiểu câu</b> (3 bài): ① tìm dấu câu trong văn bản ② ghép ý tạo câu ③ trả lời câu hỏi theo mẫu. Mục tiêu: đặt/trả lời được <i>Ai là gì? · Ai làm gì? · Ai thế nào? · Khi nào? · Thế nào? · Ở đâu?</i></li><li><b>Dạng 3 – Các dấu câu</b> (4 bài): tìm dấu câu · nêu tác dụng · xác định dấu câu. Dấu: chấm, chấm than, ngoặc kép, hai chấm.</li><li><b>Dạng 4 – Biện pháp tu từ</b> (2–3 bài): tìm sự vật được so sánh · luyện tập sử dụng · đặt câu có dùng BNTT (so sánh).</li></ul><p class='note'>📌 SV thuyết trình chương trình – nội dung – cấu trúc bài học lớp 2, 4, 5.</p>",
+     q:"❓ Trình bày 4 dạng bài học Luyện từ và câu ở lớp 3."}
+   ]},
+  {t:"4.4. Năm nguyên tắc dạy Luyện từ và câu", k:"Giao tiếp|Tích hợp|Trực quan|Hệ thống|Nội dung – hình thức",
+   s:"5 nguyên tắc: <b>giao tiếp · tích hợp · trực quan · tính hệ thống của từ/câu · thống nhất nội dung – hình thức ngữ pháp</b>.",
+   d:"<p>💡 Nguyên tắc giao tiếp chính là sự vận dụng của <b>nguyên tắc thực hành</b> trong lí thuyết dạy học vào dạy tiếng mẹ đẻ.</p>",
+   q:"❓ Trình bày 5 nguyên tắc dạy học Luyện từ và câu; cho ví dụ minh họa mỗi nguyên tắc.", c:[
+    {t:"4.4.1. Nguyên tắc giao tiếp", k:"Thực hành|3 yêu cầu", s:"Yêu cầu HS tiến hành hoạt động ngôn ngữ thường xuyên (bài tập miệng, bài viết, giải quyết nhiệm vụ cụ thể).",
+     d:"<p>3 yêu cầu:</p><ol><li>Tiến hành hoạt động ngôn ngữ thường xuyên — GV tạo hệ thống nhiệm vụ và câu hỏi dẫn dắt.</li><li>Làm giàu vốn từ phải <b>gần đời sống</b>, gần quan sát trực tiếp và mẫu lời nói.</li><li>Thống nhất giữa lí thuyết ngữ pháp và thực hành ngữ pháp nhằm phát triển kĩ năng giao tiếp: phân tích từ/câu là <b>phương tiện</b> để nhận diện và sử dụng.</li></ol>"},
+    {t:"4.4.2. Nguyên tắc tích hợp", k:"Mọi lúc, mọi nơi|Mọi môn học", s:"Dạy Luyện từ và câu phải tiến hành mọi lúc, mọi nơi, trong tất cả các môn học, các giờ Tiếng Việt và các hoạt động khác.",
+     d:"<p>GV chú ý điều chỉnh kịp thời: cách hiểu từ sai lạc · cách nói viết không đúng ngữ pháp · từ ngữ không có văn hóa.</p>"},
+    {t:"4.4.3. Nguyên tắc trực quan", k:"Nghe – nhìn – phát âm – viết|Trực quan = ngữ liệu", s:"Giải nghĩa từ trên cơ sở tác động qua lại của các cảm giác khác nhau. Trong tiết Luyện từ câu, “trực quan” còn nghĩa là dùng <b>ngữ liệu trực quan</b> (lời nói: bài văn, câu, từ).",
+     d:"<p>Chọn ngữ liệu thể hiện rõ đặc điểm ngữ pháp của hiện tượng; dùng để củng cố, hệ thống hóa kiến thức.</p>"},
+    {t:"4.4.4. Nguyên tắc bảo đảm tính hệ thống của từ, câu", k:"4 nguyên tắc con: ngoài ngôn ngữ|Hệ hình|Cấu đoạn|Chức năng", s:"Đặt từ vào đúng hệ thống của nó khi luyện.",
+     d:"<ul><li><b>Nguyên tắc ngoài ngôn ngữ:</b> đối chiếu từ với hiện thực (vật thực / vật thay thế) khi giải nghĩa.</li><li><b>Nguyên tắc hệ hình:</b> đặt từ trong lớp từ, quan hệ đồng nghĩa – gần nghĩa – trái nghĩa – đồng âm – cùng chủ đề.</li><li><b>Nguyên tắc cấu đoạn:</b> đặt từ với từ xung quanh trong văn bản để làm rõ khả năng kết hợp.</li><li><b>Nguyên tắc chức năng:</b> chỉ ra việc dùng từ trong một phong cách xã hội.</li></ul>",
+     q:"❓ Phân tích 4 nguyên tắc con trong nguyên tắc bảo đảm tính hệ thống của từ."},
+    {t:"4.4.5. Nguyên tắc thống nhất nội dung – hình thức ngữ pháp", k:"Ý nghĩa ⇔ hình thức", s:"Mỗi nội dung ý nghĩa đều có một hình thức tương ứng; khái niệm chỉ chắc chắn khi lĩnh hội trong sự thống nhất của nội dung và hình thức.",
+     d:"<p>Dạy Luyện từ và câu lúc nào cũng phải xác lập mối quan hệ giữa ý nghĩa và hình thức ngữ pháp.</p>"}
+   ]},
+  {t:"4.5. Quy trình lên lớp một bài Luyện từ và câu", k:"Bài lí thuyết: Nhận xét – Ghi nhớ – Luyện tập|Bài thực hành",
+   s:"Hai loại tiết: <b>bài lí thuyết</b> (3 phần: Nhận xét – Ghi nhớ – Luyện tập) và <b>bài thực hành</b> (xung quanh bài tập).",
+   d:"<p>⚠️ Dạy Luyện từ và câu ở tiểu học <b>không có mục đích lí thuyết thuần túý</b> — kiến thức đưa đến ở mức sơ giản, tập trung vào quy tắc sử dụng từ, câu.</p>",
+   q:"❓ Phân tích 3 phần của bài học Luyện từ và câu thuộc loại hình thành kiến thức mới.", c:[
+    {t:"4.5.1. Bài lí thuyết", k:"Nhận xét|Ghi nhớ|Luyện tập",
+     s:"<b>Nhận xét:</b> cung cấp ngữ liệu (rút từ bài đọc, điển hình cao) + câu hỏi/bài tập gợi ý → HS tự hình thành kiến thức. <b>Ghi nhớ:</b> chốt điểm cốt lõi. <b>Luyện tập:</b> thực hành củng cố – vận dụng.",
+     d:"<p><b>Nhận xét</b> — 3 hình thức khai thác ngữ liệu: trao đổi chung cả lớp · trao đổi từng nhóm (tổ, bàn, 2–3 HS) · cá nhân tự làm. Dù cách nào GV cũng dẫn dắt HS <b>tự rút ra</b> điểm cần ghi nhớ.</p><p><b>Ghi nhớ</b> — 3 cách nắm: tự rút ra điểm chính qua phân tích ví dụ · đọc lại phần Ghi nhớ trong SGK · nêu lại không nhìn SGK.</p><p><b>Luyện tập</b> — 4 lưu ý: hướng dẫn hiểu kĩ yêu cầu · chữa mẫu một phần/bài · làm vào vở (hoặc bảng con) theo cá nhân/cặp/nhóm · HS tự kiểm tra hoặc đổi bài kiểm tra.</p>"},
+    {t:"4.5.2. Bài thực hành", k:"Tiết xây từ bài tập|Không sa vào lí thuyết",
+     s:"Phần lớn tiết Luyện từ và câu được xây dựng từ bài tập — thực hành phải có định hướng, có kế hoạch.",
+     d:"<p><b>Các bước:</b> GV giúp HS nắm yêu cầu → hướng dẫn chữa một phần làm mẫu → HS làm vào vở/bảng con (cá nhân/nhóm) → trao đổi, nhận xét kết quả, rút điểm cần nhớ.</p><p>Cung cấp tri thức sơ giản về từ, câu, dấu câu; HS chủ động thực hành để làm quen kiến thức các lớp trên. Với lớp 3: nêu vài ý tổng lược thật ngắn, <b>không sa vào dạy lí thuyết</b>.</p>"},
+    {t:"4.5.3. Thiết kế kế hoạch bài dạy", k:"Giảng tập", s:"SV thiết kế kế hoạch bài dạy Luyện từ và câu – tập giảng.", d:"<p class='note'>📌 Áp dụng Chương 6 cho tiết Luyện từ và câu.</p>"}
+   ]},
+  {t:"HƯỚNG DẪN TỰ HỌC – Chương 4", k:"8 câu hỏi", s:"Ôn theo 3 trục: nguyên tắc · chương trình – cấu trúc bài học · hệ thống bài tập.",
+   d:"<ol><li>Trình bày các nguyên tắc trong dạy học Luyện từ & câu. Cho VD.</li><li>Trình bày chương trình, nội dung, cấu trúc các dạng bài học Luyện từ & câu lớp 2,3,4,5 cả 3 bộ sách.</li><li>Phân tích tiêu chí chia bài tập làm giàu vốn từ ra 3 nhóm: giải nghĩa – hệ thống hóa – sử dụng. Cho VD mỗi nhóm.</li><li>Trình bày hệ thống bài tập làm giàu vốn từ trong SGK, phát hiện bài tập khó và chỉ dẫn cách thực hiện.</li><li>Phân tích các bước lên lớp dạy một nội dung luyện tập Luyện từ & câu lớp 2–5.</li><li>Tập giải nghĩa một số từ trong danh mục từ ngữ của các chủ đề; việc chọn giải pháp phụ thuộc yếu tố nào?</li><li>Mỗi nhóm thực hành chọn một nội dung luyện tập lớp 2–5.</li><li>Thiết kế kế hoạch dạy học và tập giảng trên lớp.</li></ol>"}
+ ]
+});
+CH.push({
+ no:"CHƯƠNG 5", emoji:"✍️", title:"DẠY HỌC TẬP LÀM VĂN", color:"#a66cff",
+ k:"4 góc nhìn|Nói & viết|Thể loại|6 cách tiếp cận",
+ s:"“Làm văn” chỉ 2 kĩ năng tạo lập ngôn bản: <b>nói</b> và <b>viết</b>. Sản phẩm làm văn là <b>thước đo năng lực sử dụng tiếng Việt</b> và phản ánh mục tiêu tổng quát nhất của môn Tiếng Việt tiểu học.",
+ d:"<p>4 góc nhìn để hiểu “làm văn”: <b>nhận thức</b> (nảy sinh – hình thành – tổ chức ý nghĩ) · <b>sư phạm</b> (vận dụng tổng hợp nhiều kĩ năng để giải quyết vấn đề đề bài đặt ra) · <b>ngôn ngữ</b> (tạo lập văn bản theo phong cách, thể loại) · <b>đánh giá</b> (thước đo năng lực).</p><p>Bài văn tốt = kết quả vận dụng kiến thức – kĩ năng <b>và</b> thể hiện phẩm chất tâm hồn, kinh nghiệm cá nhân → cần giáo dục đồng thời 2 mặt: <b>tri thức – kĩ năng</b> và <b>tâm hồn</b>.</p>",
+ q:"❓ Nêu khái niệm “làm văn” ở tiểu học theo 4 góc nhìn.",
+ c:[
+  {t:"5.1. Những vấn đề chung về hoạt động làm văn", k:"Khái niệm|Nói vs viết|Thể loại",
+   s:"Khái niệm “làm văn” theo 4 góc nhìn; đặc điểm ngôn bản nói và viết; thể loại – đề bài và phương pháp dạy theo thể loại.",
+   c:[
+  {t:"5.1.1. Khái niệm “làm văn”", k:"Nhận thức|Sư phạm|Ngôn ngữ|Đánh giá",
+   s:"Hoạt động làm văn là quá trình HS nảy sinh ý nghĩ, hình thành và tổ chức ý nghĩ để trao đổi – giao tiếp; thể hiện ra ngoài bằng ngôn ngữ dưới dạng nói hoặc viết.",
+   d:"<p>Ý nghĩ = ý tưởng trong đầu khi có nhiều điều muốn nói; điều ấy càng được suy nghĩ rõ ràng thì diễn đạt càng có ý nghĩa.</p>",
+   q:"❓ Phân tích bốn góc nhìn về hoạt động làm văn ở tiểu học."},
+  {t:"5.1.2. Ngôn bản nói vs ngôn bản viết", k:"Trực tiếp ⇔ gián tiếp|Ngữ điệu|Liên kết chặt",
+   s:"<b>Nói:</b> trực tiếp, tức khắc, dùng ngữ điệu + yếu tố phi ngôn ngữ, câu ngắn, có thể tinh lược. <b>Viết:</b> gián tiếp, theo chuẩn chính tả, từ chọn lọc – trang trọng, câu kết cấu chặt, liên kết chặt chẽ, <b>không giới hạn thời gian</b> để gọt dũa.",
+   d:"<p>Đây là cơ sở để tổ chức hai mạch dạy: <b>làm văn nói</b> (5.2) và <b>làm văn viết</b> (5.3).</p>",
+   q:"❓ So sánh ngôn bản nói và ngôn bản viết trong bảng; hệ quả sư phạm?", c:[
+    {t:"Ngôn bản viết", k:"Gián tiếp|Chính tả|Liên kết chặt|Trang trọng", s:"Chuỗi phát ngôn thể hiện dưới dạng bài viết tay hoặc bài in; giữa người phát và người nhận diễn ra gián tiếp, dùng chữ viết.",
+     d:"<ul><li>Đòi hỏi theo đúng quy định về chính tả.</li><li>Liên kết nội dung – hình thức giữa câu, đoạn chặt chẽ; chủ đề xuyên suốt, nhất quán.</li><li>Dùng từ chọn lọc, trang trọng; câu có kết cấu ngữ pháp chặt chẽ.</li><li>Người viết có điều kiện xem xét, gọt dũa, điều chỉnh ngôn từ.</li><li>Hiệu quả giao tiếp diễn ra <b>gián tiếp</b>.</li></ul>"},
+    {t:"Ngôn bản nói", k:"Trực tiếp|Ngữ điệu|Phi ngôn ngữ|Câu ngắn", s:"Chuỗi phát ngôn dưới hình thức đối thoại/độc thoại trong đời sống, ở nhà trường, gia đình, nơi công cộng.",
+     d:"<ul><li>Diễn ra trực tiếp giữa người phát và người nhận; phương tiện âm thanh – tức khắc – sinh động.</li><li>Dùng ngữ điệu để truyền tải/đổi nghĩa từ ngữ.</li><li>Có đối tượng giao tiếp hiện diện → dùng yếu tố phi ngôn ngữ (cử chỉ, nét mặt).</li><li>Dùng từ chêm xen, đưa đầy, lặp lại; câu ngắn, cấu trúc đơn giản, có thể dùng câu tỉnh lược.</li><li>Ngữ cảnh và tương tác vai trò trực tiếp → hiệu quả giao tiếp <b>trực tiếp</b>.</li></ul>"}
+   ]},
+  {t:"5.1.3. Thể loại – đề bài & phương pháp dạy theo thể loại", k:"CT 2018|Lớp 1→5|Học mẫu 6 bước",
+   s:"<b>Yêu cầu CT 2018:</b> lớp 1–3 viết được một số câu, đoạn văn ngắn · lớp 4–5 bước đầu viết được bài văn ngắn hoàn chỉnh (chủ yếu bài <b>kể, tả</b> và bài <b>giới thiệu</b> đơn giản).",
+   d:"<p>Lớp 4–5: bước đầu biết viết theo quy trình, bài viết cần đủ 3 phần: <b>mở bài – thân bài – kết bài</b>.</p>",
+   q:"❓ Nêu yêu cầu biểu đạt về thể loại làm văn ở cấp tiểu học theo chương trình 2018.", c:[
+    {t:"Đề bài theo lớp", k:"Lớp 1: giao tiếp|Lớp 2–3: đoạn văn|Lớp 4–5: bài văn",
+     s:"Đề bài tăng dần: nghi thức giao tiếp → đoạn văn ngắn → đoạn văn có chủ đích → bài văn hoàn chỉnh + văn bản thông dụng.",
+     d:"<p><b>Lớp 1:</b> từ xưng hô thông dụng · nghi thức giao tiếp (chào hỏi, giới thiệu, cảm ơn, xin lỗi, xin phép) · thông tin bằng hình ảnh (giao tiếp phi ngôn ngữ).</p><p><b>Lớp 2:</b> đoạn văn kể lại một sự việc · miêu tả ngắn theo gợi ý · nói về tình cảm với người thân yêu · giới thiệu loài vật/đồ vật · văn bản hướng dẫn một hoạt động, bưu thiếp, danh sách, mục lục sách, thời khóa biểu.</p><p><b>Lớp 3:</b> kể lại câu chuyện đã đọc/việc đã làm · miêu tả đồ vật · chia sẻ cảm xúc · nêu lí do thích một nhân vật · giới thiệu đố vật, văn bản thuật hiện tượng 2–3 sự việc, thông báo/bản tin ngắn, tờ khai in sẵn.</p><p><b>Lớp 4:</b> bài văn kể sự việc · miêu tả con vật, cây cối · đoạn văn cảm xúc về nhân vật · nêu ý kiến + lí do · văn bản hướng dẫn các bước công việc, giấy mời, đơn, thư, báo cáo.</p><p><b>Lớp 5:</b> viết lại phần kết thúc dựa trên truyện · tả người, phong cảnh · cảm xúc trước sự việc/bài thơ · ý kiến về hiện tượng xã hội · giải thích hiện tượng tự nhiên, giới thiệu sách/phim, báo cáo, bảng biểu, quảng cáo (tờ rơi, áp phích).</p>",
+     q:"❓ Liệt kê các kiểu văn bản – thể loại được yêu cầu ở lớp 3 và lớp 5."},
+    {t:"PP dạy văn theo thể loại", k:"Học mẫu|3 hình thức mẫu|6 bước",
+     s:"3 hình thức dạy lí thuyết thể loại theo phương pháp học mẫu: <b>dùng bài văn mẫu</b> · <b>GV làm mẫu trực tiếp</b> · <b>dùng dàn bài tập thể của lớp</b>.",
+     d:"<p><b>Tiến trình 6 bước học lí thuyết thể loại theo mẫu:</b></p><ol><li>GV giúp HS hiểu <b>mục đích, ý nghĩa</b> của thể loại sắp học.</li><li>Đưa mẫu đến HS, <b>đọc lớn</b> bài mẫu.</li><li>Hướng dẫn phân tích mẫu bằng hệ thống câu hỏi / giao việc.</li><li>Tổ chức cho HS <b>nêu phản hồi</b>.</li><li>Hướng dẫn HS <b>sáng tạo theo mẫu</b> bằng bài tập.</li><li>Tổ chức HS <b>thể hiện sản phẩm</b>: đọc lớn, trưng bày, trao đổi nhóm.</li></ol>",
+     q:"❓ Trình bày tiến trình thực hiện phương pháp học lí thuyết thể loại làm văn theo mẫu."}
+   ]}
+  ]},
+  {t:"5.2. Phương pháp – biện pháp dạy làm văn NÓI", k:"3 giai đoạn|Hoàn cảnh giao tiếp|Nội dung lớp 1–5",
+   s:"Làm văn nói = học sử dụng ngôn ngữ <b>thông qua nghe và nói</b>. <b>Hoàn cảnh – môi trường giao tiếp</b> là yếu tố quyết định; quy trình gồm 3 giai đoạn: <b>trước khi nói – trong khi nói – sau khi nói</b>.",
+   d:"<p>3 yếu tố chi phối cách sử dụng ngôn từ của HS nhiều nhất: <b>đề tài · mục đích nói · kinh nghiệm ngôn ngữ</b>.</p>",
+   q:"❓ Phân tích vai trò của hoàn cảnh giao tiếp trong dạy làm văn nói.", c:[
+    {t:"5.2.1. Hoạt động học tập trong làm văn nói", k:"Nghe – nói|Nguồn tài liệu|Điều kiện hỗ trợ",
+     s:"4 nội dung: làm văn nói là học dùng ngôn ngữ qua nghe – nói · hoàn cảnh giao tiếp là yếu tố quan trọng · nguồn tài liệu hàm chứa đề tài · điều kiện hỗ trợ hoạt động nghe – nói.",
+     d:"<p><b>Yếu tố hoàn cảnh giao tiếp:</b> mục đích nghe – nói · đề tài · người đối thoại · nơi diễn ra · vị trí hoàn cảnh người nói so với người nghe · phản ứng của người nghe.</p><p><b>Nguồn tài liệu:</b> kinh nghiệm HS · quan tâm sở thích lứa tuổi · môi trường xung quanh · vấn đề liên quan môi trường sống · các môn học khác · văn chương, thông tin đại chúng.</p><p><b>Điều kiện hỗ trợ:</b> môi trường giao tiếp tốt, thoải mái (HS lắng nghe, giành lượt lời tế nhị, tôn trọng) · bố trí vật chất (nhìn thấy nhau, yên tĩnh, thoáng mát) · HS cảm nhận đây là <b>trao đổi tiếp xúc thật sự</b> với mục đích được thể hiện chính mình.</p>"},
+    {t:"5.2.2. Nội dung làm văn nói", k:"Lớp 1 → lớp 5|Tăng dần: câu → đoạn → có lập luận",
+     s:"Tăng dần theo lớp: rõ ràng, thành câu → kể có hình ảnh → phát biểu ý kiến trước nhóm → có lí lẽ củng cố ý kiến → điều chỉnh lời nói trước đám đông.",
+     d:"<p><b>Lớp 1:</b> nói rõ ràng, thành câu, nhìn vào người nghe · hỏi – trả lời đơn giản · đáp lời chào, xin phép, cảm ơn, xin lỗi · giới thiệu ngắn bản thân/gia đình/đồ vật yêu thích · kể đoạn hoặc cả truyện đơn giản theo tranh và lời gợi ý.</p><p><b>Lớp 2:</b> đáp lại lời chào, chia tay, cảm ơn, xin lỗi, lời mời, đề nghị, chúc mừng, chia buồn, an ủi, khen ngợi, ngạc nhiên; đồng ý/không đồng ý/từ chối phù hợp đối tượng · kể câu chuyện đơn giản (có hình ảnh) · nói ngắn gọn về truyện/đoạn thơ đã đọc (tên – nội dung – nhân vật yêu thích).</p><p><b>Lớp 3:</b> tập trung vào mục đích – đề tài, tự tin, tránh từ ngữ kém văn hóa · phát biểu trước nhóm/lớp, giới thiệu thành viên – hoạt động nhóm · nói về con người, đồ vật, vật nuôi theo gợi ý · kể có hỗ trợ + điệu bộ, cảm xúc · nói 2–3 câu về tình huống tưởng tượng · nói về đặc điểm nhân vật qua hình ảnh truyện tranh/phim.</p><p><b>Lớp 4:</b> kết hợp cử chỉ – điệu bộ · nói về đề tài có dùng phương tiện hỗ trợ (tranh, sơ đồ) · kể lại sự việc đã tham gia + chia sẻ cảm xúc · trình bày lí lẽ củng cố ý kiến.</p><p><b>Lớp 5:</b> điều chỉnh từ ngữ, tốc độ, âm lượng cho người nghe · trình bày ý tưởng rõ ràng, có cảm xúc, tự tin trước đám đông · dùng phương tiện hỗ trợ phù hợp · dựa gợi ý giới thiệu di tích, địa điểm tham quan, địa chỉ vui chơi.</p>",
+     q:"❓ So sánh yêu cầu nói ở lớp 2 và lớp 4."},
+    {t:"5.2.3. Quy trình & thủ thuật", k:"Trước – trong – sau khi nói|12 thủ thuật",
+     s:"<b>Trước:</b> khơi gợi kinh nghiệm, cung cấp thông tin, tạo tâm thế hứng thú. <b>Trong:</b> khuyến khích thực hành nói càng nhiều càng tốt. <b>Sau:</b> mở rộng, liên hệ đời sống.",
+     d:"<p><b>12 thủ thuật / biện pháp:</b></p><ul><li><i>Giai đoạn trước:</i> đặt câu hỏi gợi mở · phương tiện nghe nhìn · cho tiếp cận thông tin (hình ảnh, lời kể) · động não với danh mục từ khóa · tạo tình huống giao tiếp giả định.</li><li><i>Giai đoạn trong:</i> làm việc cá nhân (trình bày trước lớp/nhóm) · hỏi đáp (nhóm đôi/toàn lớp) · phỏng vấn · mô tả tranh ảnh + sắm vai · trò chơi ngôn ngữ (Tôi là ai? · Kim tự tháp · Đố vui) · thảo luận · tranh luận · lắp khoảng trống thông tin (điền bảng hỏi, điền từ) · giải quyết vấn đề (nhập vai) · quan sát – so sánh hai tình huống/hai tranh.</li><li><i>Sau:</i> bài tập tình huống liên hệ đời sống · trò chơi ngôn ngữ, đồ vui kết thúc.</li></ul>",
+     q:"❓ Trình bày quy trình dạy nói theo ba giai đoạn và nêu thủ thuật ứng dụng cho từng giai đoạn."}
+   ]},
+  {t:"5.3. Phương pháp – biện pháp dạy làm văn VIẾT", k:"6 giai đoạn|3 nhóm biện pháp|6 cách tiếp cận",
+   s:"Quá trình làm văn viết gồm <b>6 giai đoạn</b>: chuẩn bị → viết nháp → đọc lại & sửa → viết lại → trưng bày → phản hồi. Biện pháp dạy chia theo từng giai đoạn.",
+   d:"<p>🎯 Trục nhớ: <b>Chuẩn bị – Nháp – Sửa – Viết lại – Trưng bày – Phản hồi</b>.</p>",
+   q:"❓ Trình bày quá trình làm văn viết gồm những giai đoạn và đặc điểm từng giai đoạn.", c:[
+    {t:"5.3.1. Nội dung làm văn viết", k:"Lớp 1: điền|Lớp 2: 4–5 câu|Lớp 3–4: đoạn/bài|Lớp 5: có sáng tạo",
+     s:"Tăng dần: điền thông tin → viết 4–5 câu → viết đoạn theo các bước → viết bài có mở – triển khai – kết.",
+     d:"<p><b>Lớp 1:</b> điền thông tin còn trống · viết câu trả lời, câu dưới tranh · viết câu về hình dáng/hoạt động nhân vật · viết câu giới thiệu bản thân theo gợi ý.</p><p><b>Lớp 2:</b> xác định nội dung bằng câu hỏi “Viết về cái gì?”, viết nháp, sửa lỗi dấu kết thúc câu, viết hoa, dùng từ · 4–5 câu thuật sự việc · tả đồ vật · tình cảm với người thân · giới thiệu đồ vật · đặt tên tranh · viết thời gian biểu, bưu thiếp, tin nhắn, lời cảm ơn, xin lỗi.</p><p><b>Lớp 3:</b> viết theo 4 bước: xác định nội dung → hình thành vài ý lớn → viết đoạn → sửa lỗi (dùng từ, đặt câu, dấu câu, viết hoa) · đoạn thuật sự việc · đoạn miêu tả đồ vật · đoạn nêu cảm xúc · đoạn nêu lí do thích/không thích nhân vật · đoạn giới thiệu bản thân · thông báo, bản tin, tờ khai in sẵn, thư cho người thân/bạn.</p><p><b>Lớp 4:</b> viết theo 5 bước (thêm quan sát – tìm tư liệu) · bài có mở đầu – triển khai – kết thúc, câu đoạn liên kết · kể sự việc + suy nghĩ · kể chuyện/kể với chi tiết tưởng tượng · miêu tả con vật, cây cối (nhân hóa, từ ngữ gợi) · cảm xúc về nhân vật · văn bản hướng dẫn 2–3 bước · báo cáo thảo luận nhóm, đơn, thư.</p><p><b>Lớp 5:</b> thêm bước lập dàn ý · viết kể với <b>chi tiết sáng tạo</b> · tả người, phong cảnh (so sánh, nhân hóa) · cảm xúc trước sự việc/bài thơ · nêu lý do tán thành/phản đối hiện tượng · giới thiệu nhân vật sách/phim · báo cáo công việc có bảng biểu.</p>",
+     q:"❓ So sánh yêu cầu viết đoạn văn ở lớp 2 và lớp 4."},
+    {t:"5.3.2. Biện pháp theo giai đoạn CHUẨN BỊ", k:"Hiểu đề & tạo hứng|Tìm & phát triển ý|Diễn ý|Phản hồi",
+     s:"3 nhóm biện pháp: <b>①</b> giúp HS hiểu đề, tạo cảm hứng – nhu cầu viết · <b>②</b> rèn kĩ năng tìm và phát triển ý · <b>③</b> hướng dẫn diễn ý. Cộng thêm nhóm <b>cho phản hồi – đánh giá</b>.",
+     d:"<p><b>Nhóm ① — Hiểu đề, tạo hứng:</b> câu hỏi gợi nghĩa, tranh để quan sát đối tượng, đặt đề bài vào <b>tình huống giao tiếp cụ thể</b>, khơi gợi liên hệ với kinh nghiệm – cảm xúc, nhắc lại kiến thức thể loại.<br><i>Kĩ thuật:</i> trò chuyện – trao đổi · kể chuyện, đọc truyện · tranh/phim/vật thật · âm thanh · tình huống · trò chơi, đố vui · vẽ, tô màu · truyền hình, bài báo.</p><p><b>Nhóm ② — Tìm & phát triển ý:</b> quan sát · liệt kê ý · hệ thống hóa chuỗi sự việc (văn kể) / chuỗi cánh chi tiết (văn miêu tả).<br><i>Biện pháp:</i> HS tự đặt câu hỏi quanh đối tượng · <b>nói lớn</b> những gì diễn ra trong đầu rồi ghi lại · vừa nghĩ vừa ghi vào nháp · lập <b>cây sự kiện</b> từ bài mẫu · nhóm thông tin liên quan, đặt tiêu đề cho mỗi nhóm câu · hệ thống câu hỏi mở · tranh/phim · liệt kê ý chính + chi tiết · vẽ phác họa · <b>động não xây dựng mạng ý nghĩa</b> (6 HĐ: định hình đối tượng → viết từ liên quan → đánh số → diễn đạt từng từ thành câu → trao đổi – sửa bản nháp → viết lại) · dùng <b>khung dàn ý</b>.</p><p><b>Nhóm ③ — Diễn ý:</b> chọn và dùng từ · dùng kiểu câu · liên kết câu · lập đoạn và liên kết đoạn.<br><i>Phát triển dùng từ:</i> làm từ điển lớp theo chủ đề · liệt kê nhiều từ cùng mục đích miêu tả · sưu tập văn mẫu + trao đổi cách dùng từ đặc sắc · rèn thao tác <b>liên tưởng</b> (đồng dạng, theo quan hệ) · poster trưng bày từ nối (không gian, thời gian, nhân quả, nhượng bộ – tăng tiến).<br><i>Phát triển viết câu:</i> thảo luận tìm câu trả lời → viết nháp → sắp trật tự ý → thành đoạn.</p><p><b>Nhóm ④ — Phản hồi – đánh giá:</b> sửa chữa bài viết cần lưu ý: nội dung ý · cách tổ chức, sắp xếp ý · ngôn ngữ · hiệu quả giao tiếp với đối tượng · ý định giao tiếp có rõ ràng. Chú ý <b>sự tiến bộ</b> của HS; GV nhận xét cụ thể, thích hợp; chú ý cách tạo lập ý và liên kết ý trong đoạn/bài.</p>",
+     q:"❓ Phân tích 3 nhóm biện pháp dạy học trong giai đoạn chuẩn bị viết."},
+    {t:"5.3.3. Sáu cách tiếp cận dạy viết", k:"Kiểm soát→Tự do|Tự do|Thể loại|Giao tiếp|Quá trình|Workshop",
+     s:"6 cách tiếp cận, có thể <b>lắp ghép</b> với nhau — đáng nhớ nhất là mô hình <b>“workshop”</b> tích hợp cả 3 hướng.",
+     d:"<p><b>① Từ kiểm soát đến tự do:</b> nắm chắc cấu trúc ngữ pháp → viết theo mẫu → mở rộng từ mẫu. ⚠️ Lạm dụng sẽ làm HS <b>mất dần khả năng sáng tạo</b>.</p><p><b>② Tự do – không kiểm soát:</b> HS tự xoay sở viết về chủ đề mình quan tâm, trọng tâm vào nội dung và cách dùng từ → khuyến khích tham gia, thấy viết không phải việc đáng sợ.</p><p><b>③ Theo cấu trúc thể loại:</b> xác định nhiệm vụ viết, được hướng dẫn trình tự, nội dung ý tưởng bằng dàn ý/câu hỏi gợi ý.</p><p><b>④ Theo quan điểm giao tiếp:</b> HS tự xem mình là người viết trong đời sống và tự hỏi: <i>Tại sao viết? Ai sẽ đọc bài viết của mình?</i></p><p><b>⑤ Theo quá trình:</b> chuẩn bị → viết nháp → viết lại.</p><p><b>⑥ Hướng “workshop” (~45 phút):</b> tích hợp 3 hướng (quá trình – giao tiếp – thể loại), HS tự trải nghiệm. Gồm: <b>bài học nhỏ 10–15′</b> (xác định đề tài, trao đổi cách viết, tổ chức ý, động não) → <b>thời gian viết 20–25′</b> → <b>trao đổi – chia sẻ 10–15′</b>.</p>",
+     q:"❓ Phân tích mô hình “workshop” trong dạy viết: các giai đoạn và thời lượng."}
+   ]},
+  {t:"5.4. Chương trình, nội dung, cấu trúc bài học TLV", k:"3 dạng bài lớp 3",
+   s:"Bài học Tập làm văn có 3 dạng: <b>Dạng 1 – Nói và nghe · Dạng 2 – Nói, viết · Dạng 3 – Viết</b>.",
+   d:"<p class='note'>📌 Chương trình, nội dung dạy học và cấu trúc bài học lớp 2, 4, 5: SV thống kê và thuyết trình.</p>",
+   q:"❓ Mô tả cấu trúc bài học Tập làm văn lớp 3.", c:[
+    {t:"5.4.1. Chương trình dạy học tập làm văn ở tiểu học", k:"Lớp 1–5|SV thống kê", s:"Phân bố nội dung tập làm văn theo lớp và học kì trong chương trình 2018.", d:"<p class='note'>📌 SV thống kê theo mục lục SGK Tiếng Việt 3 bộ (CTST · Cánh Diều · Kết nối tri thức).</p>"},
+    {t:"5.4.2. Nội dung dạy học tập làm văn", k:"Nói|Viết|Thể loại", s:"Nội dung gồm các hoạt động nói và viết theo từng thể loại ở mỗi lớp.", d:"<p class='note'>📌 SV thống kê và thuyết trình trên lớp.</p>"},
+    {t:"5.4.3. Cấu trúc bài học tập làm văn lớp 3", k:"Dạng 1: Nói và nghe|Dạng 2: Nói, viết|Dạng 3: Viết", s:"Bài học lớp 3 gồm 3 dạng: Nói và nghe · Nói, viết · Viết.", d:"<p class='note'>📌 SV thuyết trình cấu trúc chi tiết theo SGK.</p>"}
+   ]},
+  {t:"5.5. Quy trình lên lớp một bài Tập làm văn", k:"Bài thực hành|Bài lí thuyết 3 mục",
+   s:"Hai quy trình: <b>bài thực hành</b> (nắm yêu cầu → chữa mẫu → trao đổi – đánh giá → hoạt động tiếp nối) và <b>bài lí thuyết</b> (Nhận xét – Ghi nhớ – Luyện tập theo SGK).",
+   d:"<p>Bài lí thuyết lớp 4, 5 dựa đúng cấu trúc 3 mục trong SGK.</p>",
+   q:"❓ Phân biệt quy trình lên lớp bài Tập làm văn thực hành và bài lí thuyết.", c:[
+    {t:"5.5.1. Bài thực hành (lớp 2–5)", k:"Nắm yêu cầu|Chữa mẫu|Tự – bạn đánh giá|Tiếp nối",
+     s:"4 bước: giúp HS nắm vững yêu cầu → chữa một phần làm mẫu → trao đổi, nhận xét, rút điểm ghi nhớ → đánh giá + hướng dẫn hoạt động tiếp nối.",
+     d:"<p><b>Hoạt động tiếp nối:</b> hoàn chỉnh bài viết ở nhà · thực hành giao tiếp ngoài lớp học · sử dụng kĩ năng đã học vào thực tế cuộc sống.</p><p>HS <b>nhận xét kết quả của bạn</b> và <b>tự đánh giá</b> kết quả của bản thân trong quá trình luyện tập.</p>"},
+    {t:"5.5.2. Bài lí thuyết (lớp 4–5)", k:"① Nhận xét|② Ghi nhớ|③ Luyện tập",
+     s:"Theo đúng 3 mục trong SGK, giúp HS <b>tự tìm ra</b> điểm cần ghi nhớ qua khảo sát văn bản và thảo luận.",
+     d:"<p><b>① Nhận xét:</b> dựa theo câu hỏi, bài tập gợi ý của mục I → HS nhận diện đặc điểm loại văn qua khảo sát văn bản, thảo luận, trả lời câu hỏi → tự tìm điểm cần ghi nhớ (diễn đạt ở mục II).</p><p><b>② Ghi nhớ:</b> đọc kĩ mục II → nhắc lại <b>không nhìn SGK</b> để học thuộc, nắm vững.</p><p><b>③ Luyện tập:</b> theo thao tác: đọc – nhận hiểu yêu cầu → thực hành từng yêu cầu (làm thử một phần dưới hướng dẫn, trao đổi cặp/nhóm) → nêu kết quả trước lớp để GV nhận xét, đánh giá.</p>"}
+   ]},
+  {t:"HƯỚNG DẪN TỰ HỌC – Chương 5", k:"9 câu hỏi", s:"Chương nhiều câu hỏi nhất — ôn đủ 4 mảng: khái niệm · thể loại · văn nói · văn viết.",
+   d:"<ol><li>Nêu khái niệm “làm văn” ở tiểu học.</li><li>Trình bày đặc điểm của ngôn bản nói và ngôn bản viết.</li><li>Phân tích đề bài/thể loại và phương pháp dạy học làm văn theo thể loại.</li><li>Mô tả chương trình, nội dung và cấu trúc bài dạy Tập làm văn lớp 2, 3, 4, 5.</li><li>Phân tích phương pháp – biện pháp dạy làm văn nói.</li><li>Phân tích hoạt động học tập trong làm văn nói. Cho VD minh họa.</li><li>Phân tích phương pháp – biện pháp dạy làm văn viết. Cho VD minh họa.</li><li>Phân tích quá trình làm văn viết và thủ thuật dạy làm văn viết.</li><li>Thiết kế kế hoạch dạy học và tập giảng.</li></ol>"}
+ ]
+});
+CH.push({
+ no:"CHƯƠNG 6", emoji:"🎨", title:"THIẾT KẾ BÀI DẠY TIẾNG VIỆT", color:"#00c9c9",
+ k:"Nghệ thuật + Khoa học|7 yêu cầu|4 hoạt động",
+ s:"Thiết kế bài dạy vừa là <b>nghệ thuật</b> (vận dụng linh hoạt, sáng tạo, thích nghi hoàn cảnh cụ thể) vừa là <b>khoa học</b> (vận dụng kiến thức tâm lí, phương pháp, văn hóa…). Đây là chương <b>tổng hợp</b> toàn bộ giáo trình.",
+ d:"<p>Thiết kế giúp GV: biết HS đã biết gì → hình dung HS cần học → định ra phương pháp và kĩ thuật → có niềm tin, phương hướng → dễ ứng phó tình huống sư phạm → có cơ sở đánh giá kết quả học tập.</p><p>🎯 Thực hiện thiết kế thành công là sự thể hiện <b>năng lực sư phạm</b>.</p>",
+ q:"❓ Vì sao nói thiết kế bài dạy vừa là nghệ thuật vừa là khoa học? Nêu lợi ích của thiết kế bài dạy.",
+ c:[
+  {t:"6.1. Tầm quan trọng của thiết kế bài dạy", k:"Hướng đích|Nhà tổ chức|Quản lý lớp",
+   s:"Thiết kế kế hoạch bài dạy là những điều GV vạch ra để theo đó thực hiện bài dạy trên lớp; giúp bài học có tính <b>hướng đích</b> rõ ràng.",
+   d:"<ul><li>Biết được HS thực sự đã biết gì.</li><li>Hình dung điều HS cần học, biết hoặc cần làm.</li><li>Định ra phương pháp và kĩ năng giúp HS đạt kiến thức – kỹ năng cần thiết.</li><li>Có niềm tin vào công việc, phương hướng tiến hành giờ học xác định rõ ràng.</li><li>Có suy nghĩ sâu sắc về khả năng đạt mục tiêu, dễ ứng phó tình huống sư phạm.</li><li>Có cơ sở đánh giá quá trình học tập của HS.</li></ul>"},
+  {t:"6.2. Yêu cầu của một thiết kế bài dạy tốt", k:"8 yêu cầu|Trình tự chuỗi/song hành",
+   s:"Mục đích rõ ràng · luyện tập có tính hiện thực · HĐ học tập & PP đa dạng · HS tích cực tham gia · trực quan · thời gian cụ thể · phân hóa · kích thích động cơ.",
+   d:"<p>Các hoạt động có thể diễn ra <b>theo trình tự chuỗi</b> hay theo hình thức <b>song hành / nhóm</b> khác nhau.</p>",
+   q:"❓ Nêu 8 yêu cầu của một thiết kế bài dạy tốt."},
+  {t:"6.3. Tiến trình thiết kế bài dạy", k:"4 hoạt động chính|Bloom|6 câu hỏi “văng”",
+   s:"Tiến trình gồm các hoạt động: <b>Xem xét HS & bài học → Xác định YCCĐ → Chọn PP & hình thức tổ chức → Củng cố – đánh giá → Viết kế hoạch</b>.",
+   d:"<p><b>Bảng tư duy tiến trình:</b></p><ul><li><b>HS:</b> hoàn cảnh, động cơ, thái độ, hứng thú, khả năng đọc – viết – tư duy, kiến thức – kĩ năng.</li><li><b>Bài học:</b> YCCĐ về NI và PC · tài liệu giảng dạy · giai đoạn – kĩ thuật – loại bài · kĩ năng quản lý lớp · kiểu HĐ dạy học · CSVC.</li><li><b>Mục tiêu dạy học:</b> kết quả học tập cụ thể (NL chung, NL đặc thù, PC) — căn cứ <b>bảng phân loại Bloom</b>.</li><li><b>PP & hình thức tổ chức:</b> dựa vào <b>6 câu hỏi “văng”</b> (xem dưới).</li><li><b>Củng cố – đánh giá:</b> dựa vào bài tập để đánh giá mức lĩnh hội.</li></ul>",
+   q:"❓ Trình bày tiến trình thiết kế một bài dạy môn Tiếng Việt ở tiểu học.", c:[
+    {t:"6.3.1. Xem xét hai yếu tố trước khi thiết kế", k:"① HS|② Môn học – bài học|＋5 nội dung",
+     s:"<b>① Học sinh:</b> HS là ai? · HS mang gì đến giờ học? <b>② Môn học – bài học:</b> GV phải có kiến thức và kĩ năng cơ bản, nắm các mức độ HS cần đạt ở từng cấp lớp.",
+     d:"<p><b>① HS:</b> xuất thân gia đình, hoàn cảnh kinh tế, môi trường XH, nghề nghiệp cha mẹ, bạn bè · mang gì đến giờ học: động cơ và thái độ học tập, vốn học vấn, khả năng đọc – viết – tư duy, hứng thú, kiến thức tiếng Việt và kinh nghiệm ngôn ngữ liên quan bài học.</p><p><b>② Môn học – bài học:</b> kiến thức cơ bản quy định cho trình độ đang dạy, khả năng sử dụng tiếng Việt hiệu quả; kĩ năng cơ bản; nắm các mức độ kiến thức HS cần đạt (rõ trong chương trình) → thiết kế tiết phù hợp, điều chỉnh bổ sung những gì HS chưa nắm chắc để kích thích hứng thú.</p><p><b>＋5 nội dung cần chuẩn bị:</b></p><ol start=\"3\"><li><b>Các tài liệu hỗ trợ:</b> chuẩn bị sẵn tài liệu minh họa.</li><li><b>Các giai đoạn và kĩ thuật giảng dạy:</b> nhận biết phần bài học trong SGK thuộc giai đoạn học tập nào.</li><li><b>Kĩ năng quản lý lớp:</b> vận dụng nhiều vai trò, tổ chức HĐ phức hợp phù hợp trình độ – hứng thú nhóm.</li><li><b>Bảng ghi nhớ các kiểu HĐ dạy học:</b> nấm rõ tính chất, mục đích từng HĐ → đa dạng hóa hình thức.</li><li><b>Điều kiện vật chất:</b> thiết kế dựa trên CSVC có sẵn để đảm bảo tương thích.</li></ol>"},
+    {t:"6.3.2. Xác định yêu cầu cần đạt (YCCĐ)", k:"NL chung|NL đặc thù|PC|Bloom",
+     s:"YCCĐ là kết quả học tập HS đạt được sau mỗi tiết, gồm <b>nhận thức chung + nhận thức đặc thù</b> và <b>phẩm chất</b> đạt được qua nội dung bài học.",
+     d:"<p>GV cần tham khảo kĩ <b>sách hướng dẫn hoặc sách GV</b> để làm chỗ dựa khi thiết kế kế hoạch.</p><p>Phần tiếp theo của giáo trình (<i>viết kế hoạch – hoạt động xây dựng kế hoạch</i>) do SV hoàn thiện theo mẫu của khoa.</p>",
+     q:"❓ YCCĐ gồm những thành phần nào? Vì sao phải căn cứ bảng phân loại Bloom?"},
+    {t:"6.3.3. Sáu câu hỏi “văng” khi thiết kế", k:"Kĩ năng|Kiến thức|Phẩm chất|Khó khăn",
+     s:"Dùng để xác định PP và hình thức tổ chức HĐ dạy học.",
+     d:"<ol><li>Kĩ năng nào cần thực hành, rèn luyện, phát triển?</li><li>Kiến thức nào cần phân tích, giải thích, suy luận, khái quát?</li><li>Học, ghi nhớ, hiểu kiến thức cụ thể nào?</li><li>Phát triển phẩm chất, năng lực nào?</li><li>Hình thành ý kiến, tư tưởng nào qua bài học?</li><li>Khó khăn có thể nảy sinh ngoài dự kiến là gì?</li></ol>",
+     q:"❓ Áp dụng 6 câu hỏi trên để thiết kế một tiết dạy cụ thể."}
+   ]},
+  {t:"📚 TÀI LIỆU THAM KHẢO", k:"29 nguồn|CT GDPT 2018|SGK 3 bộ",
+   s:"29 nguồn, chủ yếu là: Chương trình GDPT 2018, SGK Tiếng Việt 3 bộ (CTST · Cánh Diều · Kết nối tri thức), các công trình về phương pháp dạy học Tiếng Việt tiểu học.",
+   d:"<p><b>Nhóm chương trình & sách giáo khoa:</b> CT GDPT tổng thể & CT môn học (TT 32/2018/TT-BGDĐT) · CT môn Ngữ văn 2018 · SGK Tiếng Việt 3 bộ lớp 1–5 · Hướng dẫn dạy học theo CTGDPT mới (Ban Phát triển CTGDPT).</p><p><b>Nhóm lý luận & phương pháp:</b> Lê Phương Nga – Lê A – Đỗ Xuân Thảo – Đặng Kim Nga (2012) · Hoàng Thị Tuyết (2013) · Trần Hiến Lương (2002; 2018) · Đỗ Hữu Châu – Bùi Minh Toán (1993) · Hữu Đạt – Trần Trí Dõi – Thanh Lan (2000) · Đỗ Ngọc Thống (2018) · Đỗ Xuân Thảo – Nguyễn Hữu Hợp (2019) · Trần Văn Sáu & Đặng Văn Khương (1998)…</p><p><b>Nhóm giáo dục – tâm lí:</b> Nguyễn Minh Thuyết (2018; 2001) · Trần Bá Hoành (1994) · Đỗ Đình Hoan (2002) · Lê A (2001) · Trương Dĩnh (1992) · Phó Đức Hòa (1995) · Nguyễn Minh Thiên Hoàng · Bùi Minh Đức – Đào Thị Việt Anh – Hoàng Thị Kim Huyền (2012) · Dự án hỗ trợ đổi mới GDPT (2020)…</p>",
+   q:"❓ Tham khảo để viết báo cáo/khóa luận: trích dẫn đúng nguồn theo mẫu trên."}
+ ]
+});
+
+const ROOT = {
+  t: "GIÁO TRÌNH<br>Phương pháp dạy học<br>Tiếng Việt ở tiểu học",
+  k: "6 chương · Bản đồ tư duy ôn tập",
+  s: "Tài liệu đào tạo giáo viên tiểu học. Nội dung đi theo khung lặp lại: <b>mục tiêu → cơ sở lý luận → nguyên tắc ↔ phương pháp → chương trình theo lớp → quy trình lên lớp → hướng dẫn tự học</b>.",
+  d: "<p>Giáo trình gồm 6 chương, bao trọn quy trình dạy một tiết Tiếng Việt ở tiểu học:</p><ul><li><b>Chương 1 – Tập viết:</b> rèn chữ viết, kỹ thuật viết chữ cái La-tinh.</li><li><b>Chương 2 – Chính tả:</b> viết đúng chuẩn, 5 nguyên tắc + phương pháp.</li><li><b>Chương 3 – Kể chuyện:</b> kỹ năng nghe – nói, hiểu chuyện và kể lại.</li><li><b>Chương 4 – Luyện từ và câu:</b> làm giàu, hệ thống hóa, sử dụng vốn từ; ngữ pháp sơ giản.</li><li><b>Chương 5 – Tập làm văn:</b> làm văn nói và làm văn viết theo thể loại.</li><li><b>Chương 6 – Thiết kế bài dạy:</b> tổng hợp tất cả thành kế hoạch bài dạy.</li></ul><p>💡 <b>Cách học:</b> mở hết một chương, đọc tầng <i>từ khóa</i> trước để nhớ khung, rồi mở <i>tóm tắt</i> và <i>chi tiết</i> khi cần nhớ sâu.</p>",
+  q: "Câu hỏi tổng hợp hay ra: <b>“So sánh cách tổ chức một tiết Tập viết – Chính tả – Kể chuyện.”</b> hoặc <b>“Trình bày quy trình chung của một tiết học Tiếng Việt.”</b>",
+  emoji: "🎓"
+};
+
+/* =========================================================
+   BỘ MÁY MIND MAP
+   ========================================================= */
+const LVW = [320, 268, 252, 240, 228, 216];
+const HGAP = 74, VGAP = 15;
+const stage = document.getElementById('stage');
+const canvas = document.getElementById('canvas');
+const nodesBox = document.getElementById('nodes');
+const svg = document.getElementById('links');
+
+let z = 1, panX = 40, panY = 40;
+let selected = null;
+let NODES = [];
+
+function buildTree(){
+  NODES = [];
+  const root = Object.assign({}, ROOT, {lv:0, kids:[], open:true, color:'#7c5cff', id:'root'});
+  root.plain = (ROOT.title||'Giáo trình').replace(/<[^>]+>/g,' ');
+  CH.forEach((c,i)=>{
+    const ch = {t:`<span class="no">${c.no}</span><br>${c.title}`, k:c.k||'', s:c.s||'', d:c.d||'', q:c.q||'',
+      lv:1, kids:[], open:false, color:c.color, id:'c'+i, emoji:c.emoji, plain:c.no+' · '+c.title};
+    c.plain = c.no+' · '+c.title;
+    (c.sections||c.c||[]).forEach((sec,j)=> ch.kids.push(wrap(sec, 2, 'c'+i+'-'+j, c.color, c)));
+    root.kids.push(ch);
+  });
+  function wrap(o, lv, id, color, chap){
+    const n = Object.assign({}, o, {lv, id, color, kids:[], open:false, chap});
+    n.plain = (o.t||'').replace(/<[^>]+>/g,'');
+    (o.c||[]).forEach((k,i)=> n.kids.push(wrap(k, lv+1, id+'-'+i, color, chap)));
+    /* Nút lá chưa có con → tách chi tiết (d) thành từng KHỔ bài */
+    if(!n.kids.length && n.d && lv < 5){
+      const parts = splitDetail(n.d);
+      if(parts.length >= 2){
+        n.paraKids = true;
+        parts.forEach((p,i)=>{
+          const title = titleFor(p);
+          const kid = {t: esc(title), k:'', s:'', d:p.html, lv:lv+1, id:id+'p'+i, color,
+            kids:[], open:false, chap, isPara:true};
+          kid.plain = title;
+          n.kids.push(kid);
+        });
+      }
+    }
+    return n;
+  }
+  flatten(root, null);
+  return root;
+}
+
+/* Tách HTML chi tiết thành các khối (paragraph) riêng biệt */
+function splitDetail(html){
+  if(!html) return [];
+  const box = document.createElement('div');
+  box.innerHTML = html;
+  let els = [...box.children], raw = null;
+  if(els.length === 1){
+    const b = els[0];
+    if(/^(UL|OL)$/.test(b.tagName) && b.children.length >= 2){
+      els = [...b.children];                       /* 1 danh sách → tách theo <li> */
+    } else if(/<br\s*\/?>/i.test(b.innerHTML)){
+      const parts = b.innerHTML.split(/<br\s*\/?>/i).map(s=>s.trim()).filter(Boolean);
+      if(parts.length >= 2) raw = parts;           /* 1 đoạn ngắt dòng → tách theo <br> */
+    }
+  }
+  let items;
+  if(raw) items = raw.map(h=>{ const t=document.createElement('div'); t.innerHTML=h; return {html:h, text:t.textContent||''}; });
+  else items = els.map(e=>({html:e.outerHTML, text:e.textContent||'', el:e}));
+  return items.length >= 2 ? items : [];
+}
+
+/* Suy ra tiêu đề cho mỗi khổ bài */
+function titleFor(p){
+  let t = (p.text||'').replace(/\s+/g,' ').trim();
+  if(p.el){
+    const b = p.el.querySelector('b, strong');
+    if(b){
+      const bt = b.textContent.replace(/\s+/g,' ').trim();
+      if(bt.length >= 3 && bt.length <= 80 && t.indexOf(bt) < 30) t = bt;
+    }
+  }
+  t = t.replace(/[:：]\s*$/,'').trim();
+  if(t.length > 66){
+    const cut = t.slice(0,66), sp = cut.lastIndexOf(' ');
+    t = (sp > 40 ? cut.slice(0,sp) : cut) + '…';
+  }
+  return t || 'Khổ bài';
+}
+function flatten(n, p){
+  n.p = p; NODES.push(n); n.kids.forEach(k=>flatten(k, n));
+}
+
+let ROOTN = buildTree();
+
+function els(n){
+  const d = document.createElement('div');
+  d.className = 'node lv'+n.lv;
+  d.style.setProperty('--c', n.color);
+  let html = '';
+  if(n.emoji) html += `<span class="emo">${n.emoji}</span>`;
+  html += `<div class="t">${n.t}</div>`;
+  if(n.k) html += `<div class="k">${n.k.split('|').map(x=>x.trim()).filter(Boolean).join(' · ')}</div>`;
+  if(n.kids.length){
+    html += `<div class="cnt">${n.kids.length} ${n.paraKids?'khổ':'mục'} ▸</div>`;
+    html += `<div class="tgl" data-t="1">${n.open?'▾':'▸'}</div>`;
+  }
+  d.innerHTML = html;
+  d.addEventListener('click', e=>{
+    if(dragMoved) return;
+    if(e.target.dataset.t){ n.open = !n.open; render(); return; }
+    select(n);
+  });
+  n.el = d; nodesBox.appendChild(d);
+}
+
+function visible(n){ return !n.p || (n.p.open && visible(n.p)); }
+
+function render(){
+  nodesBox.innerHTML = '';
+  NODES.forEach(els);
+  NODES.forEach(n=> n.el.style.width = LVW[n.lv]+'px');
+  // đo chiều cao
+  NODES.forEach(n=>{ n.hh = n.el.offsetHeight; });
+  computeH(ROOTN);
+  place(ROOTN, 0);
+  NODES.forEach(n=>{ const v = visible(n); n.el.style.visibility = v?'visible':'hidden'; });
+  drawLinks();
+  if(selected && selected.el) selected.el.classList.add('sel');
+  apply();
+}
+
+function kidList(n){ return n.kids.filter(visible); }
+
+function computeH(n){
+  const ks = kidList(n);
+  if(!n.open || ks.length===0){ n.h = n.hh; n.kh = 0; return n.h; }
+  let sum = 0;
+  ks.forEach(k=> sum += computeH(k));
+  sum += VGAP*(ks.length-1);
+  n.kh = sum;
+  n.h = Math.max(n.hh, sum);
+  return n.h;
+}
+
+const X = [];
+(function(){ let x=0; for(let i=0;i<LVW.length;i++){ X[i]=x; x += LVW[i]+HGAP; } })();
+
+function place(n, y0){
+  n.y = Math.round(y0 + n.h/2 - n.hh/2);
+  n.x = X[n.lv];
+  n.cy = Math.round(y0 + n.h/2);
+  n.el.style.left = n.x+'px';
+  n.el.style.top = n.y+'px';
+  if(!n.open) return;
+  const ks = kidList(n);
+  let cy = y0 + (n.h - n.kh)/2;
+  ks.forEach(k=>{ place(k, cy); cy += k.h + VGAP; });
+}
+
+let BOUNDS = {w:0,h:0};
+function drawLinks(){
+  let s = '';
+  NODES.forEach(n=>{
+    if(!n.open) return;
+    kidList(n).forEach(k=>{
+      const x1 = n.x + LVW[n.lv], y1 = n.cy, x2 = k.x, y2 = k.cy;
+      const dx = Math.max(34, (x2-x1)*0.55);
+      s += `<path d="M${x1} ${y1} C${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}"
+        fill="none" stroke="${k.color}" stroke-width="3" stroke-linecap="round" opacity=".5"
+        stroke-dasharray="${k.lv>=4?'6 6':'0'}"/>`;
+    });
+  });
+  let maxX=0,maxY=0;
+  NODES.filter(visible).forEach(n=>{ maxX=Math.max(maxX,n.x+LVW[n.lv]+10); maxY=Math.max(maxY,(n.y||0)+n.hh+40); });
+  BOUNDS = {w:maxX+80, h:maxY+80};
+  svg.setAttribute('width', BOUNDS.w); svg.setAttribute('height', BOUNDS.h);
+  svg.innerHTML = s;
+}
+
+function apply(){
+  canvas.style.transform = `translate(${panX}px,${panY}px) scale(${z})`;
+}
+
+/* ---------- pan / zoom ---------- */
+let dragging=false, dragMoved=false, sx=0, sy=0, sp={x:0,y:0};
+stage.addEventListener('mousedown', e=>{
+  if(e.button!==0) return;
+  dragging=true; dragMoved=false; sx=e.clientX; sy=e.clientY; sp={x:panX,y:panY};
+  stage.classList.add('grabbing');
+});
+window.addEventListener('mousemove', e=>{
+  if(!dragging) return;
+  const dx=e.clientX-sx, dy=e.clientY-sy;
+  if(Math.abs(dx)+Math.abs(dy)>5) dragMoved=true;
+  panX=sp.x+dx; panY=sp.y+dy; apply();
+});
+window.addEventListener('mouseup', ()=>{ dragging=false; stage.classList.remove('grabbing'); setTimeout(()=>dragMoved=false,0); });
+
+stage.addEventListener('wheel', e=>{
+  e.preventDefault();
+  const r=stage.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
+  const nz=Math.min(2, Math.max(.2, z*(1-e.deltaY*0.0016)));
+  panX = mx-(mx-panX)*nz/z; panY = my-(my-panY)*nz/z; z=nz; apply();
+},{passive:false});
+
+function zoom(f){
+  const r=stage.getBoundingClientRect(), mx=r.width/2, my=r.height/2;
+  const nz=Math.min(2,Math.max(.2,z*f));
+  panX=mx-(mx-panX)*nz/z; panY=my-(my-panY)*nz/z; z=nz; apply();
+  document.getElementById('zReset').textContent=Math.round(z*100)+'%';
+}
+document.getElementById('zIn').onclick=()=>zoom(1.25);
+document.getElementById('zOut').onclick=()=>zoom(.8);
+document.getElementById('zReset').onclick=()=>{z=1;apply();document.getElementById('zReset').textContent='100%';};
+document.getElementById('btnFit').onclick=fit;
+
+function fit(){
+  const r=stage.getBoundingClientRect();
+  z=Math.max(.3, Math.min(1, Math.min((r.width-80)/BOUNDS.w, (r.height-60)/BOUNDS.h)));
+  panX=(r.width-BOUNDS.w*z)/2; panY=(r.height-BOUNDS.h*z)/2;
+  apply(); document.getElementById('zReset').textContent=Math.round(z*100)+'%';
+}
+
+/* Căn mặc định: vừa chiều ngang, căn giữa theo chiều dọc */
+function overview(){
+  const r=stage.getBoundingClientRect();
+  z=Math.max(.3, Math.min(1, (r.width-70)/BOUNDS.w));
+  panX=20;
+  panY=(r.height-BOUNDS.h*z)/2;
+  apply(); document.getElementById('zReset').textContent=Math.round(z*100)+'%';
+}
+
+function centerOn(n){
+  const r=stage.getBoundingClientRect();
+  const shift = document.body.classList.contains('panelOpen') ? Math.min(210, r.width*0.18) : 0;
+  const px=(n.x+LVW[n.lv]/2)*z, py=(n.y+n.hh/2)*z;
+  panX = r.width/2 - shift - px;
+  panY = r.height/2 - py;
+  apply();
+}
+
+/* ---------- expand / collapse ---------- */
+document.getElementById('btnExpand').onclick=()=>{ NODES.forEach(n=>{if(n.lv<5)n.open=true}); render(); };
+document.getElementById('btnCollapse').onclick=()=>{ NODES.forEach(n=>{ n.open = n.lv===0 }); render(); overview(); };
+
+/* ---------- panel ---------- */
+function path(n){ const a=[]; let c=n; while(c){a.unshift(c); c=c.p;} return a; }
+
+function select(n, noCenter){
+  selected = n;
+  NODES.forEach(m=> m.el && m.el.classList.remove('sel'));
+  n.el.classList.add('sel');
+  const c = n.chap || (n.lv===1? n : null);
+  const color = n.color, emoji = n.emoji || (n.lv===0?'🎓':(c?c.emoji:'📘'));
+  const pc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+
+  document.getElementById('pCrumb').innerHTML = path(n).map(m=>`<b data-go="${m.id}">${m.lv===0?'🎓':(m.plain||'Chương')}</b>`).join(' <span>›</span> ');
+  document.getElementById('pCrumb').querySelectorAll('[data-go]').forEach(b=>{
+    b.onclick=()=>{ const m=NODES.find(x=>x.id===b.dataset.go); if(m){ openPath(m); select(m,true);} };
+  });
+  document.getElementById('pTitle').innerHTML = n.t;
+  const badge=document.getElementById('pBadge'); badge.textContent=emoji;
+  badge.style.setProperty('--pc', color);
+  const head=document.querySelector('.phead'); head.style.setProperty('--pc', color);
+  const body=document.getElementById('pBody'); body.style.setProperty('--pc', color);
+
+  let h='';
+  if(n.k) h += blk('📌 Từ khóa', `<div class="chips">${n.k.split('|').map(x=>`<span class="chip">${x.trim()}</span>`).join('')}</div>`);
+  if(n.s) h += blk('📗 Tóm tắt', `<div class="card">${n.s}</div>`);
+  if(n.d) h += blk('📕 Chi tiết', n.d);
+  if(n.q) h += blk('🎯 Gợi ý ra đề', `<div class="ex">${n.q}</div>`);
+  if(n.kids.length){
+    h += blk(n.paraKids?`📄 Từng khổ trong bài (${n.kids.length})`:`📂 Trong mục này (${n.kids.length})`,
+      `<div class="kids">${n.kids.map(k=>`<span class="kid" data-go="${k.id}">${(k.plain||'').slice(0,60)}</span>`).join('')}</div>`);
+  }
+  if(!h) h = `<div class="empty-p">Mục này chỉ có tiêu đề.<br>💡 Nhấn <b>▸</b> trên bản đồ để mở mục con.</div>`;
+  body.innerHTML = h;
+  body.querySelectorAll('[data-go]').forEach(el=>{
+    el.onclick=()=>{ const m=NODES.find(x=>x.id===el.dataset.go); if(m){ openPath(m); select(m,true); centerOn(m);} };
+  });
+  body.scrollTop=0;
+  document.body.classList.add('panelOpen');
+  if(!noCenter) setTimeout(()=>centerOn(n), 30);
+  save();
+}
+function blk(t, inner){ return `<div class="blk"><h4>${t}</h4>${inner}</div>`; }
+
+function openPath(n){ let c=n; while(c){ c.open=true; c=c.p; } render(); }
+
+document.getElementById('pClose').onclick=()=>{ document.body.classList.remove('panelOpen'); };
+
+/* ---------- search ---------- */
+function norm(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/đ/g,'d').replace(/Đ/g,'d').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim(); }
+
+const INDEX = [];
+function reindex(){ INDEX.length=0; NODES.forEach(n=> INDEX.push({n, txt: norm((n.plain||'')+' '+(n.k||'')+' '+(n.s||'')+' '+(n.d?n.d.replace(/<[^>]+>/g,' '):'')+' '+(n.chap?n.chap.plain:''))})); }
+reindex();
+
+const qEl=document.getElementById('q'), resEl=document.getElementById('results');
+let selIdx=-1, curRes=[];
+function doSearch(){
+  const raw=norm(qEl.value);
+  if(!raw){ resEl.classList.remove('on'); resEl.innerHTML=''; curRes=[]; return; }
+  const words=raw.split(' ').filter(Boolean);
+  curRes = INDEX.filter(o=>words.every(w=>o.txt.includes(w))).slice(0,40);
+  selIdx = curRes.length?0:-1;
+  drawResults(raw);
+}
+function drawResults(v){
+  const words=v.split(' ').filter(Boolean);
+  if(!curRes.length){ resEl.innerHTML=`<div class="empty">Không tìm thấy “${qEl.value}” 🥲</div>`; resEl.classList.add('on'); return; }
+  resEl.innerHTML = curRes.map((o,i)=>{
+    const t=(o.n.plain||o.n.t).replace(/<[^>]+>/g,'');
+    const ch=o.n.chap?o.n.chap.plain:(o.n.lv===1?('Chương · '+(o.n.kids.length)+' mục'):'Tổng quan');
+    return `<div class="r ${i===selIdx?'sel':''}" data-i="${i}">${hlAll(t,words)}<span>${hlAll(ch,words)}</span></div>`;
+  }).join('');
+  resEl.querySelectorAll('.r').forEach(r=> r.onclick=()=>goRes(+r.dataset.i));
+  resEl.classList.add('on');
+}
+function hlAll(t,words){ let s=esc(t); words.forEach(w=>{ s=hlOnce(s,w); }); return s; }
+function hlOnce(s,w){
+  // s đã escape; chuẩn hóa để so khớp, giữ nguyên html
+  const txt=s.replace(/<[^>]+>/g,'');
+  const nt=norm(txt); const i=nt.indexOf(w); if(i<0) return s;
+  // ước lượng vị trí: so khớp từng ký tự đã escape
+  const map=[]; let out='';
+  for(let k=0;k<s.length;k++){
+    if(s[k]==='<'){ let e=s.indexOf('>',k); if(e<0) break; k=e; continue; }
+    let ch=s[k].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    if(ch==='đ') ch='d';
+    if(!/[a-z0-9]/.test(ch)) ch=' ';
+    if(ch===' '){ if(out.endsWith(' ')) continue; out+=' '; map.push(-1); continue; }
+    out+=ch; map.push(k);
+  }
+  const vi=out.indexOf(w); if(vi<0) return s;
+  const a=map[vi], b=map[vi+w.length-1];
+  if(a==null||b==null||a<0||b<a) return s;
+  return s.slice(0,a)+'<mark>'+s.slice(a,b+1)+'</mark>'+s.slice(b+1);
+}
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function goRes(i){
+  const o=curRes[i]; if(!o) return;
+  resEl.classList.remove('on'); qEl.blur();
+  openPath(o.n); select(o.n); centerOn(o.n);
+}
+qEl.addEventListener('input', doSearch);
+qEl.addEventListener('focus', ()=>{ if(qEl.value) doSearch(); });
+qEl.addEventListener('keydown', e=>{
+  if(e.key==='ArrowDown'){ e.preventDefault(); selIdx=Math.min(curRes.length-1,selIdx+1); drawResults(norm(qEl.value)); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); selIdx=Math.max(0,selIdx-1); drawResults(norm(qEl.value)); }
+  else if(e.key==='Enter'){ if(selIdx>=0) goRes(selIdx); }
+  else if(e.key==='Escape'){ resEl.classList.remove('on'); qEl.blur(); }
+});
+document.addEventListener('click', e=>{ if(!e.target.closest('.searchbox')) resEl.classList.remove('on'); });
+document.addEventListener('keydown', e=>{
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); qEl.focus(); qEl.select(); }
+  if(e.key==='Escape'){ document.body.classList.remove('panelOpen'); }
+});
+
+/* ---------- theme + save ---------- */
+const btnTheme=document.getElementById('btnTheme');
+function setTheme(dark){
+  document.body.classList.toggle('dark', dark);
+  btnTheme.textContent = dark?'☀️':'🌙';
+  localStorage.setItem('ppdh_theme', dark?'1':'0');
+}
+btnTheme.onclick=()=>setTheme(!document.body.classList.contains('dark'));
+setTheme(localStorage.getItem('ppdh_theme')==='1');
+
+function save(){
+  try{
+    localStorage.setItem('ppdh_state', JSON.stringify({open: NODES.filter(n=>n.open).map(n=>n.id), sel: selected?selected.id:null, z, panX, panY}));
+  }catch(e){}
+}
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem('ppdh_state')||'null'); if(!s) return null;
+    const set=new Set(s.open||[]);
+    NODES.forEach(n=>{ n.open = set.has(n.id); });
+    return s;
+  }catch(e){ return null; }
+}
+setInterval(save, 4000);
+window.addEventListener('beforeunload', save);
+
+/* ---------- boot ---------- */
+function boot(){
+  const st=load();
+  render(); reindex();
+  if(st && st.sel){ const n=NODES.find(x=>x.id===st.sel); if(n){ select(n,true); } }
+  requestAnimationFrame(()=>{
+    if(st && st.z){ z=st.z; panX=st.panX; panY=st.panY; apply(); document.getElementById('zReset').textContent=Math.round(z*100)+'%'; }
+    else overview();
+  });
+}
+boot();
+window.addEventListener('resize', ()=>{});
+</script>
+</body>
+</html>
